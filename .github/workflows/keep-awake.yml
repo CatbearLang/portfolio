@@ -1,31 +1,74 @@
-# Keeps the free Render backend awake so visitors don't wait for a cold start.
-# Render's free instances sleep after 15 minutes without traffic; this pings the health
-# endpoint every 10 minutes. /api/health doesn't call the model, so it spends no LLM quota.
-# One always-on free service fits Render's monthly free instance hours.
+# Keeps the free Render backend awake so visitors don't wait for a cold start (~40 s).
+# Render's free instances spin down after 15 minutes without inbound traffic.
+# /api/health doesn't call the model, so pinging it spends no LLM quota.
+# One always-on free service uses ~720-744 h of Render's 750 free instance hours/month.
+#
+# Why a chain: GitHub runs `schedule:` on a best-effort queue and drops runs under load.
+# With `cron: */10` this workflow actually started only 1-5 times a day (gaps of
+# 3.4-25 h, median ~7.5 h). So each run now pings every 5 minutes for ~5 h 40 min and,
+# before it ends, starts the next run itself with workflow_dispatch (one of the two
+# events that GITHUB_TOKEN is allowed to trigger). The schedule stays as a backup that
+# restarts the chain if it breaks (a run cancelled by hand stops the chain on purpose).
 name: Keep backend awake
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # Backup only (off the top of the hour, the busiest minute for GitHub's scheduler).
+    - cron: "7,27,47 * * * *"
   workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: "Minutes to keep pinging in this run before starting the next one (max 345)"
+        default: "340"
 
 concurrency:
   group: keep-awake
-  cancel-in-progress: true
+  # Never kill a run that is mid-loop; a second trigger simply waits its turn.
+  cancel-in-progress: false
 
-permissions: {}
+permissions:
+  actions: write # start the next run with workflow_dispatch
 
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 355 # GitHub-hosted jobs are killed at 6 h
     env:
       HEALTH_URL: https://lian-portfolio-api.onrender.com/api/health
+      PING_EVERY_SECONDS: "300" # well under Render's 15-minute idle limit
+      DURATION_MINUTES: ${{ inputs.duration_minutes || '340' }}
     steps:
-      - name: Ping health endpoint
+      - name: Ping health endpoint every 5 minutes
         run: |
-          # A sleeping instance takes about a minute to wake up, hence the long timeout.
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 80 --retry 1 --retry-delay 10 "$HEALTH_URL" || true)
-          echo "health: HTTP ${code:-none}"
-          # Never fail the run: a missed ping only means the next visitor waits once.
-          if [ "$code" != "200" ]; then echo "::warning::Backend health returned ${code:-no response}"; fi
+          set -u
+          if ! [[ "$DURATION_MINUTES" =~ ^[0-9]+$ ]]; then DURATION_MINUTES=340; fi
+          if [ "$DURATION_MINUTES" -gt 345 ]; then DURATION_MINUTES=345; fi
+          end=$(( $(date +%s) + DURATION_MINUTES * 60 ))
+          ok=0; bad=0
+          while :; do
+            # A sleeping instance takes about a minute to wake, hence the long timeout and retries.
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 \
+                     --retry 3 --retry-delay 15 --retry-all-errors "$HEALTH_URL" || true)
+            if [ "$code" = "200" ]; then ok=$((ok+1)); else bad=$((bad+1)); fi
+            echo "$(date -u '+%Y-%m-%d %H:%M:%S') UTC  health: HTTP ${code:-none}  (ok=$ok, not-200=$bad)"
+            if [ "$code" != "200" ]; then echo "::warning::Backend health returned ${code:-no response}"; fi
+            now=$(date +%s)
+            [ "$now" -ge "$end" ] && break
+            wait_s=$PING_EVERY_SECONDS
+            [ $(( end - now )) -lt "$wait_s" ] && wait_s=$(( end - now ))
+            sleep "$wait_s"
+          done
+          echo "Summary: $ok pings returned 200, $bad did not." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Start the next keep-awake run (chain)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in 1 2 3; do
+            if gh workflow run keep-awake.yml --repo "$GITHUB_REPOSITORY" --ref "${GITHUB_REF_NAME}"; then
+              echo "Next keep-awake run requested."; exit 0
+            fi
+            echo "Dispatch attempt $attempt failed; retrying in 20 s."; sleep 20
+          done
+          echo "::warning::Could not start the next run; the scheduled backup will restart the chain."
