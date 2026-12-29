@@ -1,4 +1,7 @@
-"""Run the real graph once for the suggested questions and store answers + trace + sources.
+"""Answers to the suggested questions, prepared in advance so that they cost no API calls.
+
+Entries already in the file are kept as they are (the current ones were written by hand from data/knowledge, and
+their trace says so). Delete an entry and run this to generate it with the real graph instead.
 
 Usage (needs LLM_* env vars): python -m scripts.build_suggested
 Output: data/suggested.json (served by the API and bundled in the frontend, zero API calls at runtime).

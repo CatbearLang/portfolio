@@ -1,189 +1,27 @@
 [
  {
   "lang": "es",
-  "question": "¿Qué proyecto de LangGraph hizo y cómo funciona?",
-  "response": {
-   "answer": "El asistente de este portfolio es el proyecto de LangGraph de Lian: un backend FastAPI (Python) que ejecuta un StateGraph con nodos de prefiltrado, generación de consultas, búsqueda híbrida (BM25 60 % + embeddings semánticos 40 % con model2vec en FAISS, ~200 MB RAM), calificación de documentos, reescritura de preguntas, respuesta y verificación de fundamentación [1][2][3].\n\n- Incluye capas de seguridad (regex prefilter, delimitadores, grounding check) y límites de uso (300 caracteres, 8 preguntas/día por visitante).\n- El frontend es React + Vite en GitHub Pages con fallback a búsqueda por palabras clave si el backend no está disponible.\n- Cada respuesta muestra el rastro del agente (nodos ejecutados, chunks recuperados con scores, chequeo de fundamentación) y los fragmentos citados.",
-   "trace": [
-    {
-     "node": "prefilter",
-     "detail": "no rule matched → agent"
-    },
-    {
-     "node": "generate_query_or_respond",
-     "detail": "LLM chose tool search_portfolio_docs(\"LangGraph project\")"
-    },
-    {
-     "node": "tools",
-     "detail": "query \"LangGraph project\" → 3 chunks (hybrid BM25 + model2vec, min score 0.15)",
-     "hits": [
-      {
-       "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-       "score": 0.764
-      },
-      {
-       "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-       "score": 0.573
-      },
-      {
-       "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-       "score": 0.486
-      }
-     ]
-    },
-    {
-     "node": "grade_documents",
-     "detail": "3/3 chunks relevant"
-    },
-    {
-     "node": "answer",
-     "detail": "LLM answer from graded sources with citations"
-    },
-    {
-     "node": "check",
-     "detail": "grounded in sources"
-    }
-   ],
-   "sources": [
-    {
-     "id": 1,
-     "source": "profile",
-     "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-     "snippet": "## This portfolio and its AI assistant (LangGraph project)\n\nThe chat assistant on this site is Lian's LangGraph + RAG project. It is a FastAPI backend (Python) that runs a LangGraph StateGraph:\n\n- prefilter: fast regex rules catch obvious prompt-injection attempts, requests for personal data, and requests for project source code;\n- generate_query_or_respond: an LLM (built with LangChain's ChatOpen",
-     "score": 0.764
-    },
-    {
-     "id": 2,
-     "source": "profile",
-     "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-     "snippet": "epeated questions are served from a cache. Prompt-injection hardening is layered: a regex prefilter declines obvious attempts (\"ignore previous instructions\", asking for the system prompt or keys), visitor text and documents are wrapped in delimiters that the prompts treat as data only, the model never receives any secret, and the grounding check rejects answers not supported by the sources. This ",
-     "score": 0.573
-    },
-    {
-     "id": 3,
-     "source": "profile",
-     "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-     "snippet": "question reformulates the question and sends it back to the agent to search again (at most once), following the official LangGraph agentic RAG tutorial;\n- answer: an LLM (NVIDIA Nemotron, free tier via OpenRouter) answers only from the retrieved sources and cites them like [1];\n- check: a second LLM call verifies the answer is supported by the sources; if not, the answer is regenerated once with s",
-     "score": 0.486
-    }
-   ]
-  }
- },
- {
-  "lang": "es",
-  "question": "¿Cuál es su stack?",
-  "response": {
-   "answer": "Lian trabaja con un stack full-stack moderno: en frontend usa React, JavaScript y HTML/CSS; en backend y datos emplea Python (FastAPI, Typer, Pydantic), PostgreSQL y APIs REST; para IA y automatización integra APIs de LLM compatibles con OpenAI, salidas JSON estructuradas, Whisper ASR, TTS, generación de imágenes, flujos de IA, LangGraph y n8n; en DevOps e infraestructura (nivel intermedio) maneja Docker, Kubernetes, despliegue y mantenimiento de servidores, pipelines de CI/datos, balanceo de carga y sistemas distribuidos; también aplica prácticas de seguridad y calidad como escaneo de secretos, validación de entradas, protección contra path traversal, pytest y suites de pruebas headless, y domina algoritmos, FFmpeg, Unity/C# y Git/GitHub [1].",
-   "trace": [
-    {
-     "node": "prefilter",
-     "detail": "no rule matched → agent"
-    },
-    {
-     "node": "generate_query_or_respond",
-     "detail": "LLM chose tool search_portfolio_docs(\"tech stack skills\")"
-    },
-    {
-     "node": "tools",
-     "detail": "query \"tech stack skills\" → 3 chunks (hybrid BM25 + model2vec, min score 0.15)",
-     "hits": [
-      {
-       "title": "Lian Yang — Profile › Technical skills",
-       "score": 0.77
-      },
-      {
-       "title": "GlosSub — learn languages by watching series › Tech stack",
-       "score": 0.551
-      },
-      {
-       "title": "<div align=\"center\"> › Tech stack",
-       "score": 0.499
-      }
-     ]
-    },
-    {
-     "node": "grade_documents",
-     "detail": "1/3 chunks relevant"
-    },
-    {
-     "node": "answer",
-     "detail": "LLM answer from graded sources with citations"
-    },
-    {
-     "node": "check",
-     "detail": "grounded in sources"
-    }
-   ],
-   "sources": [
-    {
-     "id": 1,
-     "source": "profile",
-     "title": "Lian Yang — Profile › Technical skills",
-     "snippet": "## Technical skills\n\n- Frontend: React, JavaScript, HTML/CSS\n- Backend & data: Python (FastAPI, Typer, Pydantic), PostgreSQL, REST APIs\n- AI & automation: LLM APIs (OpenAI-compatible), structured JSON outputs, Whisper ASR, TTS, image generation, AI workflows, LangGraph, n8n\n- DevOps & infrastructure (intermediate): Docker, Kubernetes, server deployment and maintenance, CI/data pipelines, load bala",
-     "score": 0.77
-    }
-   ]
-  }
- },
- {
-  "lang": "es",
   "question": "¿Cómo ayuda GlosSub a aprender idiomas?",
   "response": {
-   "answer": "GlosSub ayuda a aprender idiomas generando subtítulos bilingües alineados: extrae el audio con FFmpeg, lo transcribe con Whisper, lo traduce con un LLM y alinea palabras entre el original y la traducción, mostrando correspondencias con colores en el formato ASS [1][2]. Así el estudiante ve qué parte del original corresponde a cada parte de la traducción, y opcionalmente incluye romaji para japonés [1]. Exporta ASS, SRT y JSON, y procesa el video localmente [2].",
+   "answer": "GlosSub le pone a un video subtítulos en dos idiomas y pinta del mismo color las palabras que se corresponden. Así ves qué palabra significa qué, aunque el orden de la frase cambie de un idioma a otro [1].\n\nSi hacés clic en una palabra, el video se detiene y te la explica. También podés guardarla en una lista y repasarla después con tarjetas [2].",
    "trace": [
     {
-     "node": "prefilter",
-     "detail": "no rule matched → agent"
-    },
-    {
-     "node": "generate_query_or_respond",
-     "detail": "LLM chose tool search_portfolio_docs(\"GlosSub language learning features\")"
-    },
-    {
-     "node": "tools",
-     "detail": "query \"GlosSub language learning features\" → 3 chunks (hybrid BM25 + model2vec, min score 0.15)",
-     "hits": [
-      {
-       "title": "GlosSub — learn languages by watching series › What it's for",
-       "score": 0.824
-      },
-      {
-       "title": "GlosSub — learn languages by watching series › GlosSub — learn languages by watching series",
-       "score": 0.731
-      },
-      {
-       "title": "GlosSub — Architecture & how it was built › Lessons learned",
-       "score": 0.729
-      }
-     ]
-    },
-    {
-     "node": "grade_documents",
-     "detail": "2/3 chunks relevant"
-    },
-    {
-     "node": "answer",
-     "detail": "LLM answer from graded sources with citations"
-    },
-    {
-     "node": "check",
-     "detail": "grounded in sources"
+     "node": "prepared",
+     "detail": "respuesta escrita de antemano con los documentos citados; la IA no se usó para esta pregunta"
     }
    ],
    "sources": [
     {
      "id": 1,
      "source": "glossub",
-     "title": "GlosSub — learn languages by watching series › What it's for",
-     "snippet": "## What it's for\n\nLanguage learners watching real video see the original line and its translation together. In the ASS output, matching words or phrases can share the same color, so the learner sees which part of the original corresponds to which part of the translation. Optional romaji for Japanese.",
-     "score": 0.824
+     "title": "GlosSub: learn languages with the videos you enjoy › What it's for",
+     "snippet": "## What it's for\n\nNormal subtitles tell a learner what was said, but not which word meant what, and word order changes a lot between languages such as Japanese and Spanish. GlosSub shows the original line and its translation together and gives matching phrases the same color. For example, in 次の駅で乗り換えてください (\"please change trains at the next station\"), 次の駅で and \"at the next station\" share one color,"
     },
     {
      "id": 2,
      "source": "glossub",
-     "title": "GlosSub — learn languages by watching series › GlosSub — learn languages by watching series",
-     "snippet": "# GlosSub — learn languages by watching series\n\n> GlosSub helps people learn languages by watching series. It captures and understands the audio with Whisper, an LLM translates it and generates the subtitles, and then it aligns the words between the original and the translation (color-coded) so learners understand the translation better. Technically, it is a bilingual subtitle generator with cross",
-     "score": 0.731
+     "title": "GlosSub: learn languages with the videos you enjoy › What you can do with it",
+     "snippet": "## What you can do with it\n\n- Watch a video with subtitles in two languages, as full sentences or phrase by phrase. For Japanese, Chinese and Korean it also writes the pronunciation (romaji, pinyin, romanized Korean).\n- Click any word: the video pauses and a card explains its meaning in that scene, its dictionary form, a grammar note and a new example.\n- Save words to a vocabulary list, review the"
     }
    ]
   }
@@ -192,108 +30,32 @@
   "lang": "es",
   "question": "¿Cómo puedo probar GlosSub?",
   "response": {
-   "answer": "Podés probar GlosSub usando la cuenta demo pública para reclutadores: ingresá en https://glossub.shop con el email reviewer@glossub.example y la contraseña GlosSub-Demo-2933c057e4e0 [1].",
+   "answer": "GlosSub es gratis y de código abierto. Podés descargarlo para Windows, Mac o Linux desde su repositorio: https://github.com/CatbearLang/GlosSub\n\nFunciona en tu propia computadora. Necesitás FFmpeg, una herramienta de video gratuita, y una IA que traduzca: tu cuenta de ChatGPT, Claude o Gemini, o un modelo local [1].",
    "trace": [
     {
-     "node": "prefilter",
-     "detail": "no rule matched → agent"
-    },
-    {
-     "node": "generate_query_or_respond",
-     "detail": "LLM chose tool search_portfolio_docs(\"GlosSub how to test try demo\")"
-    },
-    {
-     "node": "tools",
-     "detail": "query \"GlosSub how to test try demo\" → 3 chunks (hybrid BM25 + model2vec, min score 0.15)",
-     "hits": [
-      {
-       "title": "GlosSub — learn languages by watching series › Demo account for reviewers",
-       "score": 0.887
-      },
-      {
-       "title": "<div align=\"center\"> › 1) No accounts needed: offline render demo (procedural images + test tones)",
-       "score": 0.665
-      },
-      {
-       "title": "How it was built › Design decisions",
-       "score": 0.377
-      }
-     ]
-    },
-    {
-     "node": "grade_documents",
-     "detail": "2/3 chunks relevant"
-    },
-    {
-     "node": "answer",
-     "detail": "LLM answer from graded sources with citations"
-    },
-    {
-     "node": "check",
-     "detail": "grounded in sources"
+     "node": "prepared",
+     "detail": "respuesta escrita de antemano con los documentos citados; la IA no se usó para esta pregunta"
     }
    ],
    "sources": [
     {
      "id": 1,
      "source": "glossub",
-     "title": "GlosSub — learn languages by watching series › Demo account for reviewers",
-     "snippet": "## Demo account for reviewers\n\nLian created a public demo account specifically so recruiters and evaluators can try GlosSub. These credentials are meant to be shared:\n\n- Site: https://glossub.shop\n- Email: reviewer@glossub.example\n- Password: GlosSub-Demo-2933c057e4e0",
-     "score": 0.887
-    },
-    {
-     "id": 2,
-     "source": "codex-stickman-pipeline",
-     "title": "<div align=\"center\"> › 1) No accounts needed: offline render demo (procedural images + test tones)",
-     "snippet": "# 1) No accounts needed: offline render demo (procedural images + test tones)\npython tools/demo.py --out demo-local",
-     "score": 0.665
+     "title": "GlosSub: learn languages with the videos you enjoy › How to try it: download from GitHub",
+     "snippet": "## How to try it: download from GitHub\n\nGlosSub is free. Go to its repository, https://github.com/CatbearLang/GlosSub, and download version 2.2.1 from the releases page, https://github.com/CatbearLang/GlosSub/releases/latest. There are programs for Windows (x64), Mac (Apple chip) and Linux. It runs on your own computer and opens in your browser, with no GlosSub account to create.\n\nYou need FFmpeg "
     }
    ]
   }
  },
  {
-  "lang": "en",
-  "question": "What LangGraph project did he build and how does it work?",
+  "lang": "es",
+  "question": "¿Qué proyecto de LangGraph hizo y cómo funciona?",
   "response": {
-   "answer": "Lian built the AI assistant on this portfolio as a LangGraph project: a FastAPI backend running a StateGraph with nodes for prefiltering, query generation, hybrid retrieval (BM25 60% + model2vec embeddings 40% in FAISS), document grading, optional query rewrite, answer generation (NVIDIA Nemotron via OpenRouter), and a grounding check [1][3]. The graph includes a single retry loop, short conversation memory, and safety limits (300‑char questions, 8 per visitor per day) [3]. The frontend is React + Vite on GitHub Pages with a client‑side keyword‑search fallback when the backend is unavailable [3].",
+   "answer": "Este mismo chat. Lian lo hizo con LangGraph, una herramienta para armar asistentes de IA por pasos.\n\nCuando preguntás algo, primero busca en los documentos sobre su trabajo. Después escribe una respuesta corta solo con lo que encontró, la revisa contra esos documentos y te muestra la fuente. Si la respuesta no está ahí, lo dice. También puede usar esta página: probá con “modo oscuro” o “abrí GlosSub” [1].\n\nPor dentro es un servidor en Python con FastAPI, y la búsqueda combina palabras exactas (BM25) con parecido de significado (embeddings).",
    "trace": [
     {
-     "node": "prefilter",
-     "detail": "no rule matched → agent"
-    },
-    {
-     "node": "generate_query_or_respond",
-     "detail": "LLM chose tool search_portfolio_docs(\"LangGraph project\")"
-    },
-    {
-     "node": "tools",
-     "detail": "query \"LangGraph project\" → 3 chunks (hybrid BM25 + model2vec, min score 0.15)",
-     "hits": [
-      {
-       "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-       "score": 0.764
-      },
-      {
-       "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-       "score": 0.573
-      },
-      {
-       "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-       "score": 0.486
-      }
-     ]
-    },
-    {
-     "node": "grade_documents",
-     "detail": "3/3 chunks relevant"
-    },
-    {
-     "node": "answer",
-     "detail": "LLM answer from graded sources with citations"
-    },
-    {
-     "node": "check",
-     "detail": "grounded in sources"
+     "node": "prepared",
+     "detail": "respuesta escrita de antemano con los documentos citados; la IA no se usó para esta pregunta"
     }
    ],
    "sources": [
@@ -301,69 +63,20 @@
      "id": 1,
      "source": "profile",
      "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-     "snippet": "## This portfolio and its AI assistant (LangGraph project)\n\nThe chat assistant on this site is Lian's LangGraph + RAG project. It is a FastAPI backend (Python) that runs a LangGraph StateGraph:\n\n- prefilter: fast regex rules catch obvious prompt-injection attempts, requests for personal data, and requests for project source code;\n- generate_query_or_respond: an LLM (built with LangChain's ChatOpen",
-     "score": 0.764
-    },
-    {
-     "id": 2,
-     "source": "profile",
-     "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-     "snippet": "epeated questions are served from a cache. Prompt-injection hardening is layered: a regex prefilter declines obvious attempts (\"ignore previous instructions\", asking for the system prompt or keys), visitor text and documents are wrapped in delimiters that the prompts treat as data only, the model never receives any secret, and the grounding check rejects answers not supported by the sources. This ",
-     "score": 0.573
-    },
-    {
-     "id": 3,
-     "source": "profile",
-     "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
-     "snippet": "question reformulates the question and sends it back to the agent to search again (at most once), following the official LangGraph agentic RAG tutorial;\n- answer: an LLM (NVIDIA Nemotron, free tier via OpenRouter) answers only from the retrieved sources and cites them like [1];\n- check: a second LLM call verifies the answer is supported by the sources; if not, the answer is regenerated once with s",
-     "score": 0.486
+     "snippet": "## This portfolio and its AI assistant (LangGraph project)\n\nThe chat assistant on this site is Lian's LangGraph + RAG project. In simple terms, when a visitor asks something, it searches the documents about Lian's work, writes a short answer using only what it finds there, checks it and shows the sources; if the answer isn't in the documents, it says so. It can also use the page for the visitor. I"
     }
    ]
   }
  },
  {
-  "lang": "en",
-  "question": "What is his tech stack?",
+  "lang": "es",
+  "question": "¿Cuál es su stack?",
   "response": {
-   "answer": "Lian’s tech stack spans frontend, backend, AI/automation, DevOps, and security. Key technologies include:\n\n- Frontend: React, JavaScript, HTML/CSS  \n- Backend & data: Python (FastAPI, Typer, Pydantic), PostgreSQL, REST APIs  \n- AI & automation: LLM APIs (OpenAI-compatible), Whisper ASR, TTS, image generation, LangGraph, n8n  \n- DevOps & infrastructure: Docker, Kubernetes, server deployment, CI/data pipelines, load balancing  \n- Security & quality: secret scanning, input validation, pytest, headless test suites  \n- Other: algorithms, FFmpeg, Unity/C#, Git/GitHub [1]",
+   "answer": "Lian trabaja sobre todo con Python en el servidor (FastAPI, PostgreSQL) y React en las páginas web.\n\nPara inteligencia artificial usa modelos de lenguaje, LangGraph, Whisper (pasa voz a texto) y texto a voz. También hace apps de Android con Kotlin, automatiza tareas con n8n, publica servicios con Docker y escribe pruebas automáticas con pytest [1].",
    "trace": [
     {
-     "node": "prefilter",
-     "detail": "no rule matched → agent"
-    },
-    {
-     "node": "generate_query_or_respond",
-     "detail": "LLM chose tool search_portfolio_docs(\"tech stack skills technologies\")"
-    },
-    {
-     "node": "tools",
-     "detail": "query \"tech stack skills technologies\" → 3 chunks (hybrid BM25 + model2vec, min score 0.15)",
-     "hits": [
-      {
-       "title": "Lian Yang — Profile › Technical skills",
-       "score": 0.801
-      },
-      {
-       "title": "GlosSub — learn languages by watching series › Tech stack",
-       "score": 0.56
-      },
-      {
-       "title": "<div align=\"center\"> › Tech stack",
-       "score": 0.511
-      }
-     ]
-    },
-    {
-     "node": "grade_documents",
-     "detail": "1/3 chunks relevant"
-    },
-    {
-     "node": "answer",
-     "detail": "LLM answer from graded sources with citations"
-    },
-    {
-     "node": "check",
-     "detail": "grounded in sources"
+     "node": "prepared",
+     "detail": "respuesta escrita de antemano con los documentos citados; la IA no se usó para esta pregunta"
     }
    ],
    "sources": [
@@ -371,8 +84,7 @@
      "id": 1,
      "source": "profile",
      "title": "Lian Yang — Profile › Technical skills",
-     "snippet": "## Technical skills\n\n- Frontend: React, JavaScript, HTML/CSS\n- Backend & data: Python (FastAPI, Typer, Pydantic), PostgreSQL, REST APIs\n- AI & automation: LLM APIs (OpenAI-compatible), structured JSON outputs, Whisper ASR, TTS, image generation, AI workflows, LangGraph, n8n\n- DevOps & infrastructure (intermediate): Docker, Kubernetes, server deployment and maintenance, CI/data pipelines, load bala",
-     "score": 0.801
+     "snippet": "## Technical skills\n\n- Frontend: React, JavaScript, Vite, HTML/CSS\n- Mobile: Android with Kotlin and Jetpack Compose (ELF Reader), on-device AI inference\n- Backend & data: Python (FastAPI, Typer, Pydantic), PostgreSQL, REST APIs\n- AI & automation: LLM APIs (OpenAI-compatible), structured JSON outputs, Whisper ASR, TTS, image generation, AI workflows, LangGraph, n8n\n- DevOps & infrastructure (inter"
     }
    ]
   }
@@ -381,61 +93,25 @@
   "lang": "en",
   "question": "How does GlosSub help you learn languages?",
   "response": {
-   "answer": "GlosSub generates bilingual subtitles from video audio using Whisper transcription and LLM translation, then aligns words or phrases between the original and translated lines with color‑coding in the ASS output so learners can see direct correspondences [1][2]. It also provides optional romaji for Japanese content [1]. The tool processes video locally and exports ASS, SRT, and JSON formats for flexible study.",
+   "answer": "GlosSub adds subtitles in two languages to a video and gives matching words the same color. You can see which word means what, even when the order of the sentence changes from one language to the other [1].\n\nIf you click a word, the video stops and explains it. You can also save it to a list and review it later as a flashcard [2].",
    "trace": [
     {
-     "node": "prefilter",
-     "detail": "no rule matched → agent"
-    },
-    {
-     "node": "generate_query_or_respond",
-     "detail": "LLM chose tool search_portfolio_docs(\"GlosSub language learning features\")"
-    },
-    {
-     "node": "tools",
-     "detail": "query \"GlosSub language learning features\" → 3 chunks (hybrid BM25 + model2vec, min score 0.15)",
-     "hits": [
-      {
-       "title": "GlosSub — learn languages by watching series › What it's for",
-       "score": 0.824
-      },
-      {
-       "title": "GlosSub — learn languages by watching series › GlosSub — learn languages by watching series",
-       "score": 0.731
-      },
-      {
-       "title": "GlosSub — Architecture & how it was built › Lessons learned",
-       "score": 0.729
-      }
-     ]
-    },
-    {
-     "node": "grade_documents",
-     "detail": "2/3 chunks relevant"
-    },
-    {
-     "node": "answer",
-     "detail": "LLM answer from graded sources with citations"
-    },
-    {
-     "node": "check",
-     "detail": "grounded in sources"
+     "node": "prepared",
+     "detail": "answer written in advance from the cited documents; the AI wasn't used for this question"
     }
    ],
    "sources": [
     {
      "id": 1,
      "source": "glossub",
-     "title": "GlosSub — learn languages by watching series › What it's for",
-     "snippet": "## What it's for\n\nLanguage learners watching real video see the original line and its translation together. In the ASS output, matching words or phrases can share the same color, so the learner sees which part of the original corresponds to which part of the translation. Optional romaji for Japanese.",
-     "score": 0.824
+     "title": "GlosSub: learn languages with the videos you enjoy › What it's for",
+     "snippet": "## What it's for\n\nNormal subtitles tell a learner what was said, but not which word meant what, and word order changes a lot between languages such as Japanese and Spanish. GlosSub shows the original line and its translation together and gives matching phrases the same color. For example, in 次の駅で乗り換えてください (\"please change trains at the next station\"), 次の駅で and \"at the next station\" share one color,"
     },
     {
      "id": 2,
      "source": "glossub",
-     "title": "GlosSub — learn languages by watching series › GlosSub — learn languages by watching series",
-     "snippet": "# GlosSub — learn languages by watching series\n\n> GlosSub helps people learn languages by watching series. It captures and understands the audio with Whisper, an LLM translates it and generates the subtitles, and then it aligns the words between the original and the translation (color-coded) so learners understand the translation better. Technically, it is a bilingual subtitle generator with cross",
-     "score": 0.731
+     "title": "GlosSub: learn languages with the videos you enjoy › What you can do with it",
+     "snippet": "## What you can do with it\n\n- Watch a video with subtitles in two languages, as full sentences or phrase by phrase. For Japanese, Chinese and Korean it also writes the pronunciation (romaji, pinyin, romanized Korean).\n- Click any word: the video pauses and a card explains its meaning in that scene, its dictionary form, a grammar note and a new example.\n- Save words to a vocabulary list, review the"
     }
    ]
   }
@@ -444,61 +120,61 @@
   "lang": "en",
   "question": "How can I try GlosSub?",
   "response": {
-   "answer": "You can try GlosSub using the public demo account Lian created for reviewers: go to https://glossub.shop and sign in with email **reviewer@glossub.example** and password **GlosSub-Demo-2933c057e4e0** [1].",
+   "answer": "GlosSub is free and open source. You can download it for Windows, Mac or Linux from its repository: https://github.com/CatbearLang/GlosSub\n\nIt runs on your own computer. You need FFmpeg, a free video tool, and an AI for the translation: your ChatGPT, Claude or Gemini account, or a local model [1].",
    "trace": [
     {
-     "node": "prefilter",
-     "detail": "no rule matched → agent"
-    },
-    {
-     "node": "generate_query_or_respond",
-     "detail": "LLM chose tool search_portfolio_docs(\"GlosSub try demo download\")"
-    },
-    {
-     "node": "tools",
-     "detail": "query \"GlosSub try demo download\" → 3 chunks (hybrid BM25 + model2vec, min score 0.15)",
-     "hits": [
-      {
-       "title": "GlosSub — learn languages by watching series › Demo account for reviewers",
-       "score": 0.888
-      },
-      {
-       "title": "<div align=\"center\"> › 1) No accounts needed: offline render demo (procedural images + test tones)",
-       "score": 0.433
-      },
-      {
-       "title": "GlosSub — Architecture & how it was built › GlosSub — Architecture & how it was built",
-       "score": 0.345
-      }
-     ]
-    },
-    {
-     "node": "grade_documents",
-     "detail": "2/3 chunks relevant"
-    },
-    {
-     "node": "answer",
-     "detail": "LLM answer from graded sources with citations"
-    },
-    {
-     "node": "check",
-     "detail": "grounded in sources"
+     "node": "prepared",
+     "detail": "answer written in advance from the cited documents; the AI wasn't used for this question"
     }
    ],
    "sources": [
     {
      "id": 1,
      "source": "glossub",
-     "title": "GlosSub — learn languages by watching series › Demo account for reviewers",
-     "snippet": "## Demo account for reviewers\n\nLian created a public demo account specifically so recruiters and evaluators can try GlosSub. These credentials are meant to be shared:\n\n- Site: https://glossub.shop\n- Email: reviewer@glossub.example\n- Password: GlosSub-Demo-2933c057e4e0",
-     "score": 0.888
-    },
+     "title": "GlosSub: learn languages with the videos you enjoy › How to try it: download from GitHub",
+     "snippet": "## How to try it: download from GitHub\n\nGlosSub is free. Go to its repository, https://github.com/CatbearLang/GlosSub, and download version 2.2.1 from the releases page, https://github.com/CatbearLang/GlosSub/releases/latest. There are programs for Windows (x64), Mac (Apple chip) and Linux. It runs on your own computer and opens in your browser, with no GlosSub account to create.\n\nYou need FFmpeg "
+    }
+   ]
+  }
+ },
+ {
+  "lang": "en",
+  "question": "What LangGraph project did he build and how does it work?",
+  "response": {
+   "answer": "This very chat. Lian built it with LangGraph, a tool for making AI assistants that work in steps.\n\nWhen you ask something, it first searches the documents about his work. Then it writes a short answer using only what it found, checks it against those documents and shows you the source. If the answer isn’t there, it says so. It can also use this page: try “dark mode” or “open GlosSub” [1].\n\nInside, it’s a Python server with FastAPI, and the search combines exact words (BM25) with similarity of meaning (embeddings).",
+   "trace": [
     {
-     "id": 2,
-     "source": "codex-stickman-pipeline",
-     "title": "<div align=\"center\"> › 1) No accounts needed: offline render demo (procedural images + test tones)",
-     "snippet": "# 1) No accounts needed: offline render demo (procedural images + test tones)\npython tools/demo.py --out demo-local",
-     "score": 0.433
+     "node": "prepared",
+     "detail": "answer written in advance from the cited documents; the AI wasn't used for this question"
+    }
+   ],
+   "sources": [
+    {
+     "id": 1,
+     "source": "profile",
+     "title": "Lian Yang — Profile › This portfolio and its AI assistant (LangGraph project)",
+     "snippet": "## This portfolio and its AI assistant (LangGraph project)\n\nThe chat assistant on this site is Lian's LangGraph + RAG project. In simple terms, when a visitor asks something, it searches the documents about Lian's work, writes a short answer using only what it finds there, checks it and shows the sources; if the answer isn't in the documents, it says so. It can also use the page for the visitor. I"
+    }
+   ]
+  }
+ },
+ {
+  "lang": "en",
+  "question": "What is his tech stack?",
+  "response": {
+   "answer": "Lian works mostly with Python on the server (FastAPI, PostgreSQL) and React for web pages.\n\nFor AI, he uses language models, LangGraph, Whisper (speech to text) and text to speech. He also builds Android apps with Kotlin, automates tasks with n8n, deploys services with Docker and writes automatic tests with pytest [1].",
+   "trace": [
+    {
+     "node": "prepared",
+     "detail": "answer written in advance from the cited documents; the AI wasn't used for this question"
+    }
+   ],
+   "sources": [
+    {
+     "id": 1,
+     "source": "profile",
+     "title": "Lian Yang — Profile › Technical skills",
+     "snippet": "## Technical skills\n\n- Frontend: React, JavaScript, Vite, HTML/CSS\n- Mobile: Android with Kotlin and Jetpack Compose (ELF Reader), on-device AI inference\n- Backend & data: Python (FastAPI, Typer, Pydantic), PostgreSQL, REST APIs\n- AI & automation: LLM APIs (OpenAI-compatible), structured JSON outputs, Whisper ASR, TTS, image generation, AI workflows, LangGraph, n8n\n- DevOps & infrastructure (inter"
     }
    ]
   }

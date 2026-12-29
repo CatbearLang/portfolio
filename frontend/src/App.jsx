@@ -15,7 +15,6 @@ function goSection(e, id) {
   const scroll = () => (id === 'top' ? window.scrollTo({ top: 0, behavior: smooth() }) : document.getElementById(id)?.scrollIntoView({ behavior: smooth() }))
   if (window.location.hash.startsWith('#/projects/')) { window.location.hash = '#/'; setTimeout(scroll, 60) } else scroll()
 }
-const linkName = (n, lang) => (typeof n === 'object' ? n[lang] : n)
 
 const initialTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 
@@ -69,10 +68,14 @@ export default function App() {
   )
 }
 
+// Text and media can be the same in both languages or given per language.
+const pick = (v, lang) => (v && typeof v === 'object' && !Array.isArray(v) ? v[lang] : v)
+
 function Thumb({ p, lang }) {
+  const src = pick(p.image, lang)
   const [failed, setFailed] = useState(false)
-  if (p.image && !failed) return <img src={p.image} alt={p.imageAlt?.[lang] || ''} loading="lazy" style={p.imagePosition ? { objectPosition: p.imagePosition } : undefined} onError={() => setFailed(true)} />
-  return <Cover kind={p.cover} title={p.name} />
+  if (src && !failed) return <img src={src} alt={p.imageAlt?.[lang] || ''} loading="lazy" style={p.imagePosition ? { objectPosition: p.imagePosition } : undefined} onError={() => setFailed(true)} />
+  return <Cover kind={p.cover} title={p.name} lang={lang} />
 }
 
 function HeroAsk({ t, onAsk }) {
@@ -92,16 +95,21 @@ function HeroAsk({ t, onAsk }) {
   )
 }
 
+// The title holds the link and covers the whole card, so the extra links (GitHub, download) can sit on top of it.
 function ProjectCard({ p, lang, t, minor }) {
+  const c = p[lang]
   return (
-    <a className={minor ? 'card minor' : 'card'} href={`#/projects/${p.slug}`} style={{ '--accent': p.accent }} data-ui={`project-${p.slug}`}>
+    <article className={minor ? 'card minor' : 'card'} style={{ '--accent': p.accent }}>
       <div className="thumb"><Thumb p={p} lang={lang} /></div>
       <div className="card-body">
-        <h3>{p.icon && <img className="app-icon" src={p.icon} alt="" width="28" height="28" />}{p.name}</h3><p>{p[lang].tagline}</p>{!minor && <p className="metric">{p[lang].metric}</p>}
-        <div className="tags">{p.tags.map(x => <span key={x}>{x}</span>)}</div>
-        <span className="more">{t.readMore}</span>
+        <p className="kind">{c.kind}</p>
+        <h3>{p.icon && <img className="app-icon" src={p.icon} alt="" width="28" height="28" />}<a className="card-link" href={`#/projects/${p.slug}`} data-ui={`project-${p.slug}`}>{p.name}</a></h3>
+        <p className="tagline">{c.tagline}</p>
+        <p>{c.summary}</p>
+        <div className="card-foot"><span className="more" aria-hidden="true">{t.readMore}</span>
+          {p.links.map(([n, u]) => <a key={u} className="card-extra" href={u} target="_blank" rel="noreferrer">{pick(n, lang)}</a>)}</div>
       </div>
-    </a>
+    </article>
   )
 }
 
@@ -114,32 +122,35 @@ function Home({ lang, t, cv, onAsk }) {
         <div className="hero-text">
           <h1>Lian Yang</h1>
           <p className="role">{t.role}<span>{t.roleSub}</span></p>
-          <p className="lead">{t.hero}</p>
+          {t.hero.map(x => <p className="lead" key={x}>{x}</p>)}
           <div className="cta">
             <a className="btn" href="#projects" onClick={e => goSection(e, 'projects')}>{t.ctaProjects}</a>
             <a className="btn ghost" href="#contact" onClick={e => goSection(e, 'contact')}>{t.ctaContact}</a>
           </div>
-          <div className="chips">{['Python', 'FastAPI', 'LangGraph', 'RAG', 'React', 'PostgreSQL', 'Docker', 'Kotlin'].map(s => <span key={s}>{s}</span>)}</div>
         </div>
         <HeroAsk t={t} onAsk={onAsk} />
       </section>
 
-      <section id="projects"><h2>{t.projectsTitle}</h2>
+      <section id="projects"><h2>{t.projectsTitle}</h2><p className="section-intro">{t.projectsIntro}</p>
         <div className="cards">{main.map(p => <ProjectCard key={p.slug} p={p} lang={lang} t={t} />)}</div>
         {other.length > 0 && <><h3 className="other-title">{t.otherProjects}</h3>
           <div className="cards minor">{other.map(p => <ProjectCard key={p.slug} p={p} lang={lang} t={t} minor />)}</div></>}
       </section>
 
-      <section className="grid2">
-        <div id="about"><h2>{t.aboutTitle}</h2><p>{t.about}</p></div>
-        <div id="skills"><h2>{t.skillsTitle}</h2>
-          <ul className="skills">{skills.map(([k, v]) => <li key={k}><b>{k}</b><span>{v}</span></li>)}</ul></div>
+      <section className="grid2 wide-left">
+        <div id="about"><h2>{t.aboutTitle}</h2>{t.about.map(x => <p key={x}>{x}</p>)}</div>
+        <div className="looking"><h2>{t.lookingTitle}</h2><dl>{t.looking.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
       </section>
 
-      <section className="grid2">
+      <section id="skills"><h2>{t.skillsTitle}</h2>
+        <ul className="skills">{skills[lang].map(([k, v, tech]) => <li key={k}><h3>{k}</h3><p>{v}</p><small>{tech}</small></li>)}</ul>
+      </section>
+
+      <section className="grid2 wide-left">
         <div id="experience"><h2>{t.expTitle}</h2>
-          <ul className="timeline">{experience[lang].map(([r, d, x]) => <li key={r}><div className="row"><b>{r}</b>{d && <em>{d}</em>}</div><p>{x}</p></li>)}</ul></div>
-        <div id="education"><h2>{t.eduTitle}</h2><ul className="timeline">{education[lang].map(e => <li key={e}><p>{e}</p></li>)}</ul></div>
+          <ul className="timeline">{experience[lang].map(([r, d, x, tech]) => <li key={r}><div className="row"><b>{r}</b>{d && <em>{d}</em>}</div><p>{x}</p>{tech && <small>{tech}</small>}</li>)}</ul></div>
+        <div id="education"><h2>{t.eduTitle}</h2>
+          <ul className="timeline">{education[lang].map(([r, d, x]) => <li key={r}><b>{r}</b><p>{d}</p><p>{x}</p></li>)}</ul></div>
       </section>
 
       <section id="contact" className="contact">
@@ -158,9 +169,16 @@ function Home({ lang, t, cv, onAsk }) {
 // Hero media: video, else image, else the drawn cover. Missing files are skipped silently.
 function HeroMedia({ p, lang }) {
   const [stage, setStage] = useState(p.video ? 'video' : p.image ? 'image' : 'cover')
-  if (stage === 'video') return <video className={p.videoShape === 'phone' ? 'hero-img hero-phone' : 'hero-img'} src={p.video} poster={p.poster || p.image} aria-label={p.videoAlt?.[lang]} muted loop autoPlay={!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches} playsInline controls preload="metadata" onError={() => setStage(p.image ? 'image' : 'cover')} />
-  if (stage === 'image') return <img className="hero-img" src={p.image} alt={p.imageAlt?.[lang] || p.name} onError={() => setStage('cover')} />
-  return p.cover && !p.diagram ? <div className="hero-img hero-cover"><Cover kind={p.cover} title={p.name} /></div> : null
+  if (stage === 'video') return <video className={p.videoShape === 'phone' ? 'hero-img hero-phone' : 'hero-img'} src={p.video} poster={p.poster || pick(p.image, lang)} aria-label={p.videoAlt?.[lang]} muted loop autoPlay={!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches} playsInline controls preload="metadata" onError={() => setStage(p.image ? 'image' : 'cover')} />
+  if (stage === 'image') return (
+    <figure className="hero-figure">
+      <picture>
+        {p.heroPhone && <source media="(max-width: 760px)" srcSet={pick(p.heroPhone, lang)} />}
+        <img className={p.hero ? 'hero-img whole' : 'hero-img'} src={pick(p.hero || p.image, lang)} alt={p.imageAlt?.[lang] || p.name} onError={() => setStage('cover')} />
+      </picture>
+      {p.heroCaption && <figcaption>{p.heroCaption[lang]}</figcaption>}
+    </figure>)
+  return p.cover ? <div className="hero-img hero-cover"><Cover kind={p.cover} title={p.name} lang={lang} /></div> : null
 }
 
 // Screenshots / audio that only appear once the file actually loads (so missing media leaves no gap).
@@ -170,7 +188,7 @@ function Gallery({ items, lang, title, variant }) {
   return (
     <div className={any ? 'media-block' : 'media-block pending'}>
       {any && <h2>{title}</h2>}
-      <div className={variant ? `gallery ${variant}` : 'gallery'}>{items.map(([src, alt]) => (
+      <div className={variant ? `gallery ${variant}` : 'gallery'}>{items.map(([s, alt]) => [pick(s, lang), alt]).map(([src, alt]) => (
         <figure key={src} hidden={!ok[src]}>
           <img src={src} alt={alt[lang]} onLoad={() => setOk(o => ({ ...o, [src]: true }))} onError={() => setOk(o => ({ ...o, [src]: false }))} />
           <figcaption>{alt[lang]}</figcaption>
@@ -195,35 +213,55 @@ function AudioList({ items, lang, title }) {
   )
 }
 
-function ProjectPage({ p, lang, t, onChat }) {
-  const c = p[lang]
+const List = ({ items, className }) => <ul className={className}>{items.map(x => <li key={x}>{x}</li>)}</ul>
+
+function Evaluation({ e }) {
   return (
-    <article className="project" style={{ '--accent': p.accent }}>
-      <a href="#/" className="back">{t.back}</a>
-      <h1>{p.icon && <img className="app-icon" src={p.icon} alt="" width="44" height="44" />}{p.name}</h1><p className="lead">{c.tagline}</p>
-      <dl className="facts"><div><dt>{t.context}</dt><dd>{c.context}</dd></div><div><dt>{t.stackL}</dt><dd>{p.tags.join(' · ')}</dd></div></dl>
-      {(p.chatCta || p.links.length > 0) && <div className="cta">{p.chatCta && <button className="btn" onClick={onChat}>{t.tryIt}</button>}{p.links.map(([n, u], i) => <a key={u} className={`btn${p.chatCta || i ? ' ghost' : ''}`} href={u} target="_blank" rel="noreferrer">{linkName(n, lang)}</a>)}</div>}
-      <HeroMedia key={p.slug} p={p} lang={lang} />
-      {p.audio && <AudioList key={`a-${p.slug}`} items={p.audio} lang={lang} title={t.listen} />}
-      <h2>{t.problem}</h2><p className="problem">{c.problem}</p>
-      <h2>{t.how}</h2><ol>{c.how.map(h => <li key={h}>{h}</li>)}</ol>
-      {p.diagram && <><h2>{t.architecture}</h2><Diagram lang={lang} /></>}
-      {p.gallery && <Gallery key={`g-${p.slug}`} items={p.gallery} lang={lang} title={t.screenshots} variant="shots" />}
-      {p.scenes && <Gallery key={`s-${p.slug}`} items={p.scenes} lang={lang} title={t.scenes} variant="scenes" />}
-      <h2>{t.decisions}</h2><ul>{c.decisions.map(h => <li key={h}>{h}</li>)}</ul>
-      <div className="grid2">
-        <div><h2>{t.results}</h2><ul className="checks">{c.results.map(h => <li key={h}>{h}</li>)}</ul></div>
-        {c.limits && <div><h2>{t.limits}</h2><ul>{c.limits.map(h => <li key={h}>{h}</li>)}</ul></div>}
-      </div>
-      {c.evaluation && <section className="evaluation">
-        <h2>{c.evaluation.title}</h2><p className="eval-meta">{c.evaluation.meta}</p>
-        {c.evaluation.tables.map(tb => <div className="table-wrap" key={tb.caption}><table className="eval-table">
+    <section className="evaluation">
+      <h3>{e.title}</h3><p>{e.summary}</p>
+      <details><summary>{e.more}</summary>
+        <p className="eval-meta">{e.meta}</p>
+        {e.tables.map(tb => <div className="table-wrap" key={tb.caption}><table className="eval-table">
           <caption>{tb.caption}</caption>
           <thead><tr>{tb.head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
           <tbody>{tb.rows.map(r => <tr key={r[0]}>{r.map((v, i) => i ? <td key={i}>{v}</td> : <th key={i} scope="row">{v}</th>)}</tr>)}</tbody>
         </table></div>)}
-        <ul>{c.evaluation.notes.map(n => <li key={n}>{n}</li>)}</ul>
-      </section>}
+        <List items={e.notes} />
+      </details>
+    </section>
+  )
+}
+
+// First what the project is and what you can do with it, for anyone. The technical part comes after, in its own panel.
+function ProjectPage({ p, lang, t, onChat }) {
+  const c = p[lang], k = c.tech
+  return (
+    <article className="project" style={{ '--accent': p.accent }}>
+      <a href="#/" className="back">{t.back}</a>
+      <h1>{p.icon && <img className="app-icon" src={p.icon} alt="" width="44" height="44" />}{p.name}</h1>
+      <p className="kind">{c.kind}</p>
+      <p className="lead">{c.tagline}</p>
+      {(p.chatCta || p.links.length > 0) && <div className="cta">{p.chatCta && <button className="btn" onClick={onChat}>{t.tryIt}</button>}{p.links.map(([n, u], i) => <a key={u} className={`btn${p.chatCta || i ? ' ghost' : ''}`} href={u} target="_blank" rel="noreferrer">{pick(n, lang)}</a>)}</div>}
+      <HeroMedia key={p.slug} p={p} lang={lang} />
+      {p.audio && <AudioList key={`a-${p.slug}`} items={p.audio} lang={lang} title={t.listen} />}
+      <div className="story">{c.story.map(x => <p key={x}>{x}</p>)}</div>
+      <h2>{t.features}</h2>
+      <ul className="features">{c.features.map(([n, x]) => <li key={n}><b>{n}</b><span>{x}</span></li>)}</ul>
+      {p.gallery && <Gallery key={`g-${p.slug}`} items={p.gallery} lang={lang} title={t.screenshots} variant={p.galleryShape || 'shots'} />}
+      {p.scenes && <Gallery key={`s-${p.slug}`} items={p.scenes} lang={lang} title={t.scenes} variant="scenes" />}
+      <h2>{t.built}</h2><div className="story">{c.built.map(x => <p key={x}>{x}</p>)}</div>
+      {c.note && <p className="note"><b>{t.note}.</b> {c.note}</p>}
+
+      <section className="tech" aria-labelledby="tech-title">
+        <h2 id="tech-title">{t.techTitle}</h2><p className="tech-intro">{t.techIntro}</p>
+        <p className="made-with"><b>{t.madeWith}</b> {p.tags.join(' · ')}</p>
+        <h3>{t.how}</h3><ol>{k.how.map(x => <li key={x}>{x}</li>)}</ol>
+        {p.diagram && <><h3>{t.architecture}</h3><Diagram lang={lang} /></>}
+        <h3>{t.decisions}</h3><List items={k.decisions} />
+        <h3>{t.results}</h3><List items={k.results} className="checks" />
+        {c.evaluation && <Evaluation e={c.evaluation} />}
+        <h3>{t.limits}</h3><List items={k.limits} />
+      </section>
     </article>
   )
 }

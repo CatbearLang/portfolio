@@ -10,7 +10,7 @@ Lian Yang is a Python & AI Integration Developer (FastAPI · React · LLMs) and 
 
 ## Summary
 
-Informatics Engineering candidate (thesis stage) with 3 years of hands-on full-stack development in React and PostgreSQL. Builds end-to-end AI pipelines (LLMs, speech recognition, TTS, image generation), workflow automations with n8n, and containerized services with Docker and Kubernetes. Ships tested, documented, security-conscious software. From his CV: a Python developer who builds LLM applications end to end (RAG with cited answers, multi-stage AI pipelines, validated structured outputs) with offline tests, cost controls and secure defaults; seeking remote backend, full-stack or AI integration roles with US/Canada teams.
+Informatics Engineering candidate (thesis stage) with 3 years of hands-on full-stack development in React and PostgreSQL. Lian builds programs that use AI for everyday things, such as learning a language with videos, listening to books that have no audiobook, or answering questions from documents. In technical terms: end-to-end AI pipelines (LLMs, speech recognition, TTS, image generation), workflow automations with n8n and containerized services with Docker and Kubernetes. Ships tested, documented, security-conscious software. From his CV: a Python developer who builds LLM applications end to end (RAG with cited answers, multi-stage AI pipelines, validated structured outputs) with offline tests, cost controls and secure defaults; seeking remote backend, full-stack or AI integration roles with US/Canada teams.
 
 ## Technical skills
 
@@ -24,17 +24,17 @@ Informatics Engineering candidate (thesis stage) with 3 years of hands-on full-s
 
 ## Experience
 
-- Freelance Full-Stack Developer & Open-Source Contributor, remote (2023 – present, 3 years): web applications for small-business clients with React frontends, backend services and PostgreSQL; turning client requirements into working features, from data modeling and API design to delivery and post-launch support; diagnosing and fixing issues in existing codebases and shipping incremental updates; open-source projects published on GitHub (github.com/CatbearLang), including Codex Stickman Pipeline.
+- Freelance Full-Stack Developer & Open-Source Contributor, remote (2023 – present, 3 years): web applications for small-business clients with React frontends, backend services and PostgreSQL; turning client requirements into working features, from data modeling and API design to delivery and post-launch support; diagnosing and fixing issues in existing codebases and shipping incremental updates; open-source projects published on GitHub (github.com/CatbearLang), including GlosSub and Codex Stickman Pipeline.
+- IT Support Technician, Vinader Computación, Encarnación (2017): hardware and software support, installation, configuration, troubleshooting, preventive and corrective maintenance.
+- Cashier, Casa Jorge, Encarnación (5 years): customer service, cash handling and daily register balancing.
 
 ## Projects
 
 - This portfolio's AI assistant (LangGraph + RAG, and it can control the page)
 - ELF Reader: Android e-book reader that reads aloud with voices generated on the device
-- GlosSub: bilingual subtitles with color-aligned translation, to learn languages by watching series
+- GlosSub: free, open-source program for Windows, Mac and Linux that adds subtitles in two languages to a video and uses colors to show which word means what, to learn languages
 - Codex Stickman Pipeline: one command turns a topic into a narrated explainer video (open source)
 - Arcane Knockout: online multiplayer wizard-duel game in Unity 6 / C#
-- IT Support Technician — Vinader Computación, Encarnación (2017): hardware and software support, installation, configuration, troubleshooting, preventive and corrective maintenance.
-- Cashier — Casa Jorge, Encarnación (5 years): customer service, cash handling and daily register balancing.
 
 ## Education
 
@@ -48,7 +48,7 @@ Spanish (native), English (C1, as stated in his CV).
 
 ## This portfolio and its AI assistant (LangGraph project)
 
-The chat assistant on this site is Lian's LangGraph + RAG project. It is a FastAPI backend (Python) that runs a LangGraph StateGraph:
+The chat assistant on this site is Lian's LangGraph + RAG project. In simple terms, when a visitor asks something, it searches the documents about Lian's work, writes a short answer using only what it finds there, checks it and shows the sources; if the answer isn't in the documents, it says so. It can also use the page for the visitor. In technical terms, it is a FastAPI backend (Python) that runs a LangGraph StateGraph:
 
 - prefilter: fast regex rules catch obvious prompt-injection attempts, requests for personal data, and requests for project source code;
 - generate_query_or_respond: an LLM (built with LangChain's ChatOpenAI and bind_tools) decides whether to call the search_portfolio_docs retriever tool with an English search query, or to reply directly with a short polite refusal when the question is not about Lian (e.g. "write me a calculator"); the direct reply is sanitized (short, no code, no links). If the model's tool calling fails, a plain-text LLM router is used as a fallback;
@@ -61,8 +61,8 @@ It can also control this website: when a visitor asks to switch to dark mode, ch
 
 It keeps short conversation memory: the browser sends the last few turns so follow-up questions work. The frontend is React + Vite on GitHub Pages; if the free backend is asleep or unavailable, the page falls back to a simpler in-browser keyword search, clearly labeled as such. Every answer shows an "agent trace" (which nodes ran, which chunks were retrieved with their scores, whether the grounding check passed) and the exact cited snippets.
 
-Safety and cost limits: questions are limited to 300 characters; each visitor gets 8 free questions per day with a short burst limit, plus a global daily cap; the suggested questions are answered from answers precomputed once by the real graph (zero API calls), and repeated questions are served from a cache. Prompt-injection hardening is layered: a regex prefilter declines obvious attempts ("ignore previous instructions", asking for the system prompt or keys), visitor text and documents are wrapped in delimiters that the prompts treat as data only, the model never receives any secret, and the grounding check rejects answers not supported by the sources. This reduces risk but is not "injection-proof". It is a compact demo, not a production multi-agent system: the graph has one rewrite loop, one answer retry, a read-only search tool and whitelisted page tools.
+Safety and cost limits: questions are limited to 300 characters; each visitor gets 8 free questions per day with a short burst limit, plus a global daily cap; the suggested questions have answers prepared in advance (zero API calls), and repeated questions are served from a cache. Prompt-injection hardening is layered: a regex prefilter declines obvious attempts ("ignore previous instructions", asking for the system prompt or keys), visitor text and documents are wrapped in delimiters that the prompts treat as data only, the model never receives any secret, and the grounding check rejects answers not supported by the sources. This reduces risk but is not "injection-proof". It is a compact demo, not a production multi-agent system: the graph has one rewrite loop, one answer retry, a read-only search tool and whitelisted page tools.
 
 ## Code availability
 
-Public repositories: Codex Stickman Pipeline (https://github.com/CatbearLang/codex-stickman-pipeline) and this portfolio, including the assistant backend (https://github.com/CatbearLang/portfolio). GlosSub and Arcane Knockout are private projects and the source code of ELF Reader is not published, so their code is not shared, but the assistant can explain how they work.
+Public repositories: GlosSub (https://github.com/CatbearLang/GlosSub), Codex Stickman Pipeline (https://github.com/CatbearLang/codex-stickman-pipeline) and this portfolio, including the assistant backend (https://github.com/CatbearLang/portfolio). The source code of ELF Reader and Arcane Knockout is not published, but the assistant can explain how they work.

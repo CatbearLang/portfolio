@@ -73,7 +73,7 @@ def cache_key(question: str, lang: str) -> str:
 
 
 class AnswerCache:
-    """Precomputed suggested answers (JSON, generated once by scripts/build_suggested.py) + LRU of free questions."""
+    """Suggested answers prepared in advance (data/suggested.json, see scripts/build_suggested.py) + LRU of free questions."""
 
     def __init__(self, suggested_file: Path | None, size: int = 200):
         self.size = size

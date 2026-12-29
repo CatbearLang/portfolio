@@ -1,32 +1,31 @@
 // Illustrations drawn in SVG with theme colors (light/dark), used as project covers and the architecture diagram.
 
-export function Cover({ kind, title }) {
-  if (kind === 'assistant') return <AssistantCover title={title} />
+export function Cover({ kind, title, lang }) {
+  if (kind === 'assistant') return <AssistantCover lang={lang} />
   if (kind === 'reader') return <ReaderCover title={title} />
   return <div className="thumb-fallback">{title}</div>
 }
 
-function AssistantCover({ title }) {
+// A question, an answer that cites its source, and the assistant's cursor pressing a button of the page.
+function AssistantCover({ lang }) {
+  const es = lang === 'es'
+  const alt = es ? 'Dibujo del chat: una pregunta, una respuesta con su fuente y un cursor que aprieta un botón de la página' : 'Drawing of the chat: a question, an answer with its source and a cursor pressing a button on the page'
   return (
-    <svg className="cover" viewBox="0 0 840 320" role="img" aria-label={title} preserveAspectRatio="xMidYMid slice">
-      <rect width="840" height="320" className="cv-bg" />
-      <g className="cv-grid">{Array.from({ length: 14 }, (_, i) => <line key={i} x1={i * 64} y1="0" x2={i * 64} y2="320" />)}</g>
-      <g transform="translate(70 58)">
-        <rect width="300" height="204" rx="14" className="cv-panel" />
-        <rect x="18" y="18" width="190" height="34" rx="10" className="cv-bubble" />
-        <rect x="92" y="66" width="190" height="34" rx="10" className="cv-bubble-me" />
-        <rect x="18" y="114" width="230" height="52" rx="10" className="cv-bubble" />
-        <rect x="30" y="128" width="150" height="7" rx="3.5" className="cv-line" />
-        <rect x="30" y="144" width="110" height="7" rx="3.5" className="cv-line" />
-        <rect x="186" y="140" width="22" height="14" rx="4" className="cv-accent" />
-        <rect x="18" y="180" width="264" height="10" rx="5" className="cv-line" opacity=".5" />
+    <svg className="cover" viewBox="0 0 640 400" role="img" aria-label={alt} preserveAspectRatio="xMidYMid slice">
+      <rect width="640" height="400" className="cv-bg" />
+      <g transform="translate(70 48)">
+        <rect width="500" height="304" rx="18" className="cv-panel" />
+        <rect x="176" y="26" width="300" height="50" rx="14" className="cv-bubble-me" />
+        <text x="326" y="57" className="cv-t me">{es ? '¿Cómo puedo probar GlosSub?' : 'How can I try GlosSub?'}</text>
+        <rect x="24" y="96" width="352" height="112" rx="14" className="cv-bubble" />
+        <text x="44" y="127" className="cv-t">{es ? 'Es gratis y de código abierto.' : 'It’s free and open source.'}</text>
+        <text x="44" y="152" className="cv-t">{es ? 'Podés descargarlo en GitHub.' : 'You can download it from GitHub.'}</text>
+        <rect x="44" y="168" width={es ? 118 : 122} height="26" rx="13" className="cv-chip" />
+        <text x={es ? 103 : 105} y="186" className="cv-t small">{es ? 'Fuente: glossub' : 'Source: glossub'}</text>
+        <rect x="24" y="230" width="150" height="46" rx="12" className="cv-btn" />
+        <text x="99" y="259" className="cv-t btn">{es ? 'Modo oscuro' : 'Dark mode'}</text>
+        <path transform="translate(152 254) scale(1.9)" d="M0 0l16 10-7 1.5 4 8-3 1.5-4-8L0 18z" className="cv-cursor" />
       </g>
-      <g transform="translate(450 70)" className="cv-graph">
-        <path d="M30 20 H140 M170 20 H280 M155 36 V82 M155 112 V158 M140 97 H40 M40 112 V158" className="cv-edge" />
-        {[[0, 0, 'prefilter'], [125, 0, 'agent'], [250, 0, 'tools'], [125, 82, 'grade'], [0, 82, 'answer'], [0, 158, 'check'], [125, 158, 'page']].map(([x, y, n]) => (
-          <g key={n} transform={`translate(${x} ${y})`}><rect width="62" height="34" rx="8" className={n === 'agent' || n === 'page' ? 'cv-node hot' : 'cv-node'} /><text x="31" y="21">{n}</text></g>))}
-      </g>
-      <g transform="translate(700 236)"><path d="M0 0l16 10-7 1.5 4 8-3 1.5-4-8L0 18z" className="cv-cursor" /></g>
     </svg>
   )
 }

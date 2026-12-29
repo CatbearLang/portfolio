@@ -1,55 +1,42 @@
-# GlosSub — learn languages by watching series
+# GlosSub: learn languages with the videos you enjoy
 
-> GlosSub helps people learn languages by watching series. It captures and understands the audio with Whisper, an LLM translates it and generates the subtitles, and then it aligns the words between the original and the translation (color-coded) so learners understand the translation better. Technically, it is a bilingual subtitle generator with cross-language alignment: a command-line and local web tool (Python, FastAPI) that turns videos into bilingual subtitles. It uses FFmpeg to extract audio, Whisper to transcribe with timestamps, and a configurable LLM to translate the dialogue and, optionally, link fragments across languages. It exports ASS with color-coded correspondences, plus SRT and JSON, and reuses intermediate results through caching. Video is processed locally; text may be sent to an external provider depending on the configuration.
+> GlosSub is a free, open-source program by Lian Yang that helps people learn languages with subtitles, using AI. It takes a video, transcribes the dialogue with Whisper on the user's own computer, translates it with the AI the user chooses, and plays the video with subtitles in both languages. Matching words and phrases have the same color in the original and in the translation, so learners can see which word means what. Code and downloads: https://github.com/CatbearLang/GlosSub
 
 ## What it's for
 
-Language learners watching real video see the original line and its translation together. In the ASS output, matching words or phrases can share the same color, so the learner sees which part of the original corresponds to which part of the translation. Optional romaji for Japanese.
+Normal subtitles tell a learner what was said, but not which word meant what, and word order changes a lot between languages such as Japanese and Spanish. GlosSub shows the original line and its translation together and gives matching phrases the same color. For example, in 次の駅で乗り換えてください ("please change trains at the next station"), 次の駅で and "at the next station" share one color, and 乗り換えてください and "please change trains" share another.
 
-## How it works
+## What you can do with it
 
-1. Extract: FFmpeg converts the selected audio track to 16 kHz mono audio for speech recognition. Input must be a format FFmpeg can read.
-2. Transcribe: on Mac, MLX Whisper produces the dialogue with word-level timestamps, with filters that discard some likely hallucinations.
-3. Segment: words are grouped into subtitle cues using pauses, punctuation, length and duration, which decides what text appears together and for how long.
-4. Translate: cues are sent in batches, with context, to a configurable LLM over an OpenAI-compatible API. Responses are validated and retried; translation is not guaranteed to be complete, and untranslated cues can remain, flagged as low confidence.
-5. Align (optional): the LLM links words or phrases of the original to the translation. This is meaning alignment shown as colors, not audio sync (timing comes from the transcription), and it can be partial.
-6. Export and reuse: ASS (bilingual layout, colors when aligned), SRT (plain text, no colors) and JSON (structured data). Intermediate results are cached so stages are not repeated on the same material.
+- Watch a video with subtitles in two languages, as full sentences or phrase by phrase. For Japanese, Chinese and Korean it also writes the pronunciation (romaji, pinyin, romanized Korean).
+- Click any word: the video pauses and a card explains its meaning in that scene, its dictionary form, a grammar note and a new example.
+- Save words to a vocabulary list, review them as flashcards, and export them to Anki.
+- Repeat a line, pause after each line, or change the speed from 0.5x to 1.5x.
+- Correct the subtitles in an editor.
+- Translate an existing subtitle file (SRT, VTT, ASS) without transcribing the audio.
 
-## Engineering story
+## How to try it: download from GitHub
 
-The interesting part is the orchestration: transcription, segmentation, contextual translation, bilingual alignment and rendering, each as a separate stage with validation of LLM output and reuse of cached stage results.
+GlosSub is free. Go to its repository, https://github.com/CatbearLang/GlosSub, and download version 2.2.1 from the releases page, https://github.com/CatbearLang/GlosSub/releases/latest. There are programs for Windows (x64), Mac (Apple chip) and Linux. It runs on your own computer and opens in your browser, with no GlosSub account to create.
 
-## Privacy and security
+You need FFmpeg (a free video tool) and an AI for the translation: your own ChatGPT, Claude or Gemini account through the official command-line tools, an API key, or a local model (for example with Ollama). The first transcription downloads the Whisper speech model (574 MB). The repository's README explains each step.
 
-- Video and audio are processed locally. Translation and alignment send text and context to the configured LLM endpoint; if that is a cloud provider, the text leaves the machine, and cost depends on the provider.
-- The local web UI binds to loopback by default and validates file paths. It has no authentication; it is a local tool, not meant for public exposure.
-- The API key is read from environment variables. LLM output is treated as untrusted and validated before use.
+## Supported languages
 
-## Known limits
+10 languages in any combination (90 pairs): Japanese, Korean, Chinese, Spanish, English, French, German, Portuguese, Italian and Russian. The program's interface is in English.
 
-- The cache key does not include every processing option; changing some parameters (for example model or audio track) may reuse earlier results unless recomputation is forced.
-- Transcription is set up for MLX Whisper on Mac; other platforms are not verified.
+## Export formats
 
-## Sample run (one episode, not a guarantee)
+GlosSub exports subtitles as ASS (with the colors), SRT, VTT and JSON, vocabulary for Anki as TSV, and a copy of the video as MP4 with the subtitles burned in.
 
-On one sample run with a 23.7-minute Japanese episode: 253 of 254 cues were translated and 227 of 254 were colored by alignment (688 alignment groups). These numbers describe that run only and do not measure translation accuracy.
+## Which AI it uses for translation
 
-## Tech stack
+The user chooses the AI model. GlosSub can run the official command-line tools of ChatGPT (Codex), Claude, Gemini or Antigravity with the user's own session, call the OpenAI, Anthropic or Google APIs with a key, or use any OpenAI-compatible endpoint, including local models with Ollama or LM Studio. The quality of the translation depends on that choice.
 
-Python · FastAPI · Typer · Pydantic · MLX Whisper · FFmpeg · OpenAI-compatible LLM API · pytest
+## Privacy
 
-## Author
+Video and audio stay on the user's computer, and there is no GlosSub server, account or telemetry. The translation service the user chooses can receive the subtitle text, the surrounding dialogue and the title or file name. With a local model, the text also stays on the computer.
 
-Lian Yang — Full-Stack Developer.
+## Status and next steps
 
-## Web app (from Lian's CV)
-
-GlosSub is shipped as a web app (glossub.shop) supporting five languages in both directions, with sentence replay, a subtitle editor and ASS/SRT export. LLM output is validated with Pydantic and semantic checks before use. On the 23.7-minute sample episode, re-rendering from cache takes under 1 second (99% of cues translated, 89% phrase-alignment coverage).
-
-## Demo account for reviewers
-
-Lian created a public demo account specifically so recruiters and evaluators can try GlosSub. These credentials are meant to be shared:
-
-- Site: https://glossub.shop
-- Email: reviewer@glossub.example
-- Password: GlosSub-Demo-2933c057e4e0
+Version 2.2.1, December 2026, MIT license. Planned: asking for consent before using a subscription, choosing the AI service by hand by default, a privacy notice inside the program, and Sign in with ChatGPT.

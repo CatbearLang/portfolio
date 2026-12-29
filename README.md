@@ -1,12 +1,12 @@
-# Lian Yang — Developer Portfolio + AI Assistant
+# Lian Yang: developer portfolio with an AI assistant
 
 **Live site:** https://catbearlang.github.io/portfolio
 
-Bilingual (EN/ES) portfolio with a **LangGraph** assistant that answers recruiters' questions from my project docs with cited sources, and **operates the page on request**: say "switch to dark mode", "open ELF Reader" or "take me to the contact section" and a cursor moves to the real control, highlights it and clicks it.
+My portfolio, in English and Spanish. Each project page says first what the project is for and what you can do with it, and leaves the technical part for the end. It includes an assistant that answers questions about my work from my project documents, shows its sources and **uses the page on request**: say "switch to dark mode", "open ELF Reader" or "take me to the contact section" and a cursor moves to the real control, highlights it and clicks it.
 
 - Frontend: React + Vite, static on GitHub Pages (`frontend/`)
 - Backend: FastAPI + LangGraph + LangChain, free Render instance, free LLM through OpenRouter (`backend/`)
-- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 52 backend tests (fake LLM, no network) + 24 frontend tests for the in-browser command matcher
+- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 55 backend tests (fake LLM, no network) + 28 frontend tests (in-browser command matcher, content in both languages, media files)
 - Evaluation: `backend/eval/questions.jsonl` (39 labeled questions) and `python -m scripts.eval`
 
 ## Architecture
@@ -65,7 +65,7 @@ When the free backend is asleep, still waking up or out of quota, `frontend/src/
 - Per visitor 8 questions/day + burst 3/min; global 40 LLM questions/day (`IP_DAILY`, `IP_BURST`, `GLOBAL_DAILY`). Limits are in memory (single instance, they reset when the free instance restarts).
 - Visitor IP: taken from a header the hosting edge sets (`CLIENT_IP_HEADERS`, default `cf-connecting-ip`), else the `X-Forwarded-For` entry added by the nearest proxy (`TRUSTED_PROXY_HOPS`), never the leftmost entry, which the visitor can write. The server logs which source it used (not the IP).
 - Prompt-injection hardening (not a guarantee): regex prefilter; visitor text, history and documents wrapped in tags the prompts treat as data; the model never sees secrets; read-only search and whitelisted page tools; grounding check.
-- Suggested questions are precomputed once with the real graph (`python -m scripts.build_suggested`) and repeated questions hit an LRU cache: 0 API calls.
+- Suggested questions have answers prepared in advance (`backend/data/suggested.json`) and repeated questions hit an LRU cache: 0 API calls. The current ones were written by hand from the knowledge documents, and their trace says so; `python -m scripts.build_suggested` generates any missing one with the real graph.
 - Provider errors become a generic 502; keys never reach the browser or logs.
 - The page pings `/api/health` on load, so the free server starts waking up while the visitor reads, and a scheduled workflow ([keep-awake](.github/workflows/keep-awake.yml)) pings it every 10 minutes so it rarely sleeps. The health endpoint never calls the model.
 
@@ -87,7 +87,8 @@ First model run (November 11, 2026, [results](backend/eval/results/models.md)), 
 
 ```
 frontend/   React + Vite site (hash routing, EN/ES, light/dark, CV download, chat widget)
-  src/content.js       all bilingual content
+  src/content.js       all bilingual content (first for anyone, then the technical part)
+  src/evaluation.js    results of the assistant's evaluation, shown on its page
   src/intents.js       in-browser command matching (fallback)
   src/pageActions.js   visible execution of whitelisted page actions
   src/Art.jsx          SVG project covers and the architecture diagram

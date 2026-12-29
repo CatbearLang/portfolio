@@ -93,7 +93,7 @@ _EXPAND = {
     "estudios": "education", "formacion": "education", "universidad": "education university", "tesis": "thesis education",
     "experiencia": "experience", "trabajo": "experience freelance", "idiomas": "languages learning", "aprender": "learn learning",
     "series": "series watching learn", "juego": "game arcane", "subtitulos": "subtitles", "remoto": "remote roles",
-    "disponible": "remote roles looking", "proyectos": "projects",
+    "disponible": "remote roles looking", "probar": "try download", "descargar": "download", "idioma": "languages learning", "proyectos": "projects",
 }
 
 

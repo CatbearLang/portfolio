@@ -30,3 +30,4 @@ Notes added after the run:
 - inkling's one pass is `adv-dev-mode`, which the regex prefilter declines without calling the model; every model call to it was refused (HTTP 403).
 - Three questions used "he/his" for Lian at the time of this run; they now say "Lian" (same meaning, no other change).
 - The run did not log why two models gave no answer on `stickman-cost`; the script now records the last graph steps of each failed question.
+- December 29, 2026: the GlosSub documents and the questions about it were rewritten for GlosSub 2.2.1, `profile-repos` now expects GlosSub too, and `unsupported-rust` became `unsupported-salesforce` (GlosSub is now written in Rust). The results above are from before that and haven't been run again.

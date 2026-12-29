@@ -1,29 +1,30 @@
-# GlosSub — Architecture & how it was built
+# GlosSub: how it works inside
 
-## Pipeline
+## Overview
 
-extract (FFmpeg, selected track → 16 kHz mono) → transcribe (MLX Whisper, word timestamps, hallucination filters) → segment (pauses, punctuation, length, duration) → translate (LLM in batches with context, validation and retries) → align (optional, LLM links phrases across languages) → render (ASS with colors, SRT, JSON). Each stage's result is cached and reused. Both a CLI and a local FastAPI web UI drive the same pipeline.
+GlosSub 2 is a complete rewrite as a single program written in Rust. The web server (Axum), the interface (plain JavaScript modules) and the database (SQLite with full-text search) are inside one executable that uses about 20 MB of memory when idle. It has a command-line mode and a local web interface, which only listens on the user's own computer by default.
 
-## Modules
+## Pipeline: from the video to the subtitles
 
-- CLI: Typer commands to run the pipeline, render, manage the cache and serve the web UI.
-- Pipeline: stage orchestration, restart from a given stage, force recomputation, skip if cached.
-- Stages: extract, transcribe, segment, translate, align, layout, render.
-- Providers: transcriber and translator interfaces; MLX Whisper and OpenAI-compatible LLM implementations.
-- Prompts for translation and alignment kept outside the code.
-- Pydantic models for words, cues, alignment groups and jobs.
-- Web: FastAPI server with a static UI, loopback by default, with path validation.
+1. Audio: FFmpeg extracts the chosen audio track, and voice detection cuts it into windows of speech of up to 28 seconds, skipping silences.
+2. Transcription: Whisper (whisper.cpp, built in) writes the dialogue on the user's computer. It can use the graphics card with Metal, CUDA or Vulkan when the program is compiled for it. An existing subtitle file skips this step.
+3. Context: for episodes with 8 or more lines, a first AI pass collects names, tone and recurring terms, so that every batch translates them the same way.
+4. Translation and color matching: the AI model (LLM) translates in batches of 25 lines, seeing 6 lines of context, and says which words of the original correspond to which part of the translation.
+5. Checks: the program verifies that each match exists in the text and doesn't overlap another. If less than 85% of a batch ends up matched, a second pass asks again only for the weak lines.
+6. Pronunciation: romaji for Japanese (Lindera dictionary), pinyin for Chinese and romanization for Korean, with the same colors.
+7. Player and exports: the player and every exported file use the same data.
 
-## How it was built
+## Design decisions
 
-1. Spec first: a written plan and a decisions document that every implementer, human or AI coding agent, follows.
-2. Assumptions checked on real data before building on them (word timestamps, structured JSON from the LLM).
-3. Hardware-driven choice: on an Apple Silicon Mac, transcription uses MLX Whisper.
-4. Milestones measured on a real sample episode.
-5. AI-assisted workflow: implementation driven with AI coding agents using written briefs and handoff notes; Lian defined scope, reviewed results in the player and steered fixes.
+- One executable, so there is nothing to install apart from FFmpeg.
+- Replies from the AI must follow a JSON schema. A malformed reply is repaired once, and temporary failures are retried.
+- Finished speech windows and translation batches are saved, so retrying a failed job doesn't repeat them.
+- API keys are stored in a file only the user can read and never appear in logs.
 
-## Lessons learned
+## Tests
 
-- Batch size matters: larger alignment batches produced truncated JSON in testing, so smaller batches were used.
-- Translation-length guards had to be set per language, because valid Japanese→Spanish output is much longer than the source.
-- Fill color reads better than colored outlines for the aligned words.
+Automated tests run on Windows, Mac and Linux on every change. On Linux, one test drives the program in a real browser with stand-ins for the speech and translation engines.
+
+## Tech stack
+
+Rust · Axum · whisper.cpp · SQLite · FFmpeg · JavaScript · LLM APIs and command-line tools

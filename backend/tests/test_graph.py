@@ -17,7 +17,7 @@ def make(min_score=0.1):
 def test_chunking_keeps_headings():
     chunks = chunk_markdown(KDIR / "glossub.md")
     assert chunks and all(c.source == "glossub" for c in chunks)
-    assert any("How it works" in c.title for c in chunks)
+    assert any("How to try it" in c.title for c in chunks)
 
 
 def test_on_topic_retrieves_and_cites():

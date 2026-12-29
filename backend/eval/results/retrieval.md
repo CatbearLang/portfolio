@@ -17,3 +17,5 @@ Hybrid with the live minimum score 0.25: 100% of answerable questions keep their
 Run: GitHub Actions "Assistant evaluation", retrieval job on PR #7 (commit 9b855d4), minishlab/potion-base-8M.
 
 The previous run (commit ecc62ca) used "he/his" instead of "Lian" in three questions. With that wording, embeddings only scored hit@1 75%, hit@3 90%, MRR 0.85 and missed profile-stack (rank 4) and profile-years (rank 5); hybrid scored hit@1 95%, MRR 0.97. BM25 was the same, since it drops those words.
+
+December 29, 2026: the GlosSub documents, two questions and one off-topic question changed after this run (GlosSub 2.2.1). These numbers are from the earlier documents; the "Assistant evaluation" workflow measures them again on the next backend pull request.
