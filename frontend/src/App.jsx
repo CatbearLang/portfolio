@@ -16,6 +16,8 @@ function goSection(e, id) {
   if (window.location.hash.startsWith('#/projects/')) { window.location.hash = '#/'; setTimeout(scroll, 60) } else scroll()
 }
 
+// Storage can be blocked (private windows, embedded previews): the page must still open.
+const savedLang = () => { try { const l = localStorage.getItem('lang'); return ['en', 'es'].includes(l) ? l : 'en' } catch { return 'en' } }
 const initialTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 
 const Icon = {
@@ -26,7 +28,7 @@ const Icon = {
 }
 
 export default function App() {
-  const [lang, setLang] = useState(() => (['en', 'es'].includes(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en'))
+  const [lang, setLang] = useState(savedLang)
   const [theme, setTheme] = useState(initialTheme)
   const [chatOpen, setChatOpen] = useState(false)
   const [seed, setSeed] = useState(null)
