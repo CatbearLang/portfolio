@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ui, projects, skills, experience, education, GITHUB, EMAIL, LINKEDIN, CV_VERSION } from './content.js'
 import ChatWidget from './ChatWidget.jsx'
+import Monitor from './Monitor.jsx'
+import { monitor } from './monitorText.js'
 import { Cover, Diagram } from './Art.jsx'
 import { asset, linkProps, navigate, useRoute } from './router.js'
 import { track } from './track.js'
@@ -32,7 +34,7 @@ export default function App({ initial }) {
   useEffect(() => { const f = e => ['light', 'dark'].includes(e.detail) && setTheme(e.detail); window.addEventListener('ui:set-theme', f); return () => window.removeEventListener('ui:set-theme', f) }, [])
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = project ? `${project.name} · Lian Yang` : t.meta.title
+    document.title = project ? `${project.name} · Lian Yang` : slug === 'monitor' ? `${monitor[lang].title} · Lian Yang` : t.meta.title
   }, [lang, slug])
   const seen = useRef('')
   useEffect(() => { const k = `${lang}/${slug}`; if (seen.current !== k) { seen.current = k; track('view', route) } }, [lang, slug])
@@ -61,7 +63,7 @@ export default function App({ initial }) {
           <a {...linkProps({ lang: lang === 'en' ? 'es' : 'en', slug })} className="lang" data-ui="lang-toggle" onClick={switchLang} lang={lang === 'en' ? 'es' : 'en'} aria-label={lang === 'en' ? 'Ver en español' : 'View in English'}>{lang === 'en' ? 'ES' : 'EN'}</a>
         </nav>
       </header>
-      <main id="main" tabIndex={-1}>{project ? <ProjectPage key={project.slug} p={project} {...ctx} onChat={() => setChatOpen(true)} /> : <Home {...ctx} />}</main>
+      <main id="main" tabIndex={-1}>{project ? <ProjectPage key={project.slug} p={project} {...ctx} onChat={() => setChatOpen(true)} /> : slug === 'monitor' ? <Monitor lang={lang} /> : <Home {...ctx} />}</main>
       <footer><span>© 2026 Lian Yang</span><span>{t.footer}</span></footer>
       <ChatWidget lang={lang} t={t} open={chatOpen} setOpen={setChatOpen} seed={seed} />
     </>
@@ -281,6 +283,7 @@ function ProjectPage({ p, lang, t, onChat }) {
         <h3>{t.decisions}</h3><List items={k.decisions} />
         <h3>{t.results}</h3><List items={k.results} />
         {c.evaluation && <Evaluation e={c.evaluation} />}
+        {p.slug === 'portfolio-assistant' && <p className="to-monitor"><a {...linkProps({ lang, slug: 'monitor' })}>{monitor[lang].link} {Icon.arrow}</a></p>}
         <h3>{t.limits}</h3><List items={k.limits} />
       </section>
       <a {...linkProps({ lang, slug: next.slug })} className="next"><span>{t.next}</span><b>{next.name} {Icon.arrow}</b></a>

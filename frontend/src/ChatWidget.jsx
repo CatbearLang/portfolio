@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { parseCommands } from './intents.js'
 import { runActions } from './pageActions.js'
 import suggested from './suggested.json'
+import MessageDraft from './MessageDraft.jsx'
 
 const MAX_Q = 300
 const keyOf = (q, l) => `${l}:${q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean).join(' ')}`
@@ -104,8 +105,8 @@ export default function ChatWidget({ lang, t: tAll, open, setOpen, seed }) {
       } catch { setStatus('local'); if (commands.length) await localCmd(); else await local(); return } finally { clearTimeout(timer) }
       if (d.actions?.length) { await perform(d.actions, { trace: d.trace, cached: d.cached, fallbackText: d.answer }); return }
       // Out of free quota, or the model answered without a page tool: the in-browser matcher still handles commands.
-      if (commands.length && (d.limited || !d.sources?.length)) { await localCmd(); return }
-      setMsgs(m => [...m, { role: 'bot', text: d.answer, sources: d.sources, trace: d.trace, cached: d.cached, limited: d.limited }])
+      if (commands.length && !d.draft && (d.limited || !d.sources?.length)) { await localCmd(); return }
+      setMsgs(m => [...m, { role: 'bot', text: d.answer, sources: d.sources, trace: d.trace, cached: d.cached, limited: d.limited, draft: d.draft }])
     } finally { setBusy(false) }
   }
 
@@ -129,6 +130,7 @@ export default function ChatWidget({ lang, t: tAll, open, setOpen, seed }) {
                 {m.local && !m.cmd && <small className="fallback">{t.fallbackNote}</small>}
                 {m.cmd && <small className="fallback">{t.localCmd}</small>}
                 <span style={{ whiteSpace: 'pre-line' }}><Rich text={m.text} /></span>
+                {m.draft && <MessageDraft draft={m.draft} lang={lang} api={API} />}
                 <Trace m={m} t={t} />
                 {(() => { const n = [...new Set((m.sources || []).map(s => (s.source || '').replace(/\.md$/, '')).filter(Boolean))]; return n.length > 0 && <div className="srcs">{t.sources}: {n.map(x => <span key={x}>{x}</span>)}</div> })()}
               </div>))}

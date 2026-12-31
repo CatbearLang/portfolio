@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+import logging
+
 import faiss
 import numpy as np
 
@@ -118,6 +120,10 @@ class KnowledgeBase:
         self._idf = {w: math.log(1 + (n - d + 0.5) / (d + 0.5)) for w, d in df.items()}
         vecs = embedder.embed([f"{c.title}\n{c.text}" for c in chunks])
         faiss.normalize_L2(vecs)
+        self.vectors = vecs
+        # Fingerprint of the passages and their vectors: the database is only used when it holds exactly these.
+        self.version = hashlib.sha256("\0".join(f"{c.source}|{c.title}|{c.text}" for c in chunks).encode() + np.round(vecs, 3).tobytes()).hexdigest()[:16]
+        self.remote = None  # db.PgVectors, when there is a database
         self.index = faiss.IndexFlatIP(vecs.shape[1])
         self.index.add(vecs)
 
@@ -141,11 +147,18 @@ class KnowledgeBase:
         """Per-chunk (cosine similarity, BM25 squashed to 0..1 on a fixed scale). Exposed for the evaluation script."""
         q = self.embedder.embed([query])
         faiss.normalize_L2(q)
-        sims, idx = self.index.search(q, len(self.chunks))
-        vec = np.zeros(len(self.chunks), dtype="float32")
-        for s_, i in zip(sims[0], idx[0]):
-            if i >= 0:
-                vec[i] = s_
+        vec = None
+        if self.remote:
+            try:
+                vec = self.remote.cosines(q[0])
+            except Exception as e:  # the same vectors are in memory, so a database that fails never stops an answer
+                logging.getLogger("portfolio").warning("pgvector search failed, using memory: %s", type(e).__name__)
+        if vec is None:
+            sims, idx = self.index.search(q, len(self.chunks))
+            vec = np.zeros(len(self.chunks), dtype="float32")
+            for s_, i in zip(sims[0], idx[0]):
+                if i >= 0:
+                    vec[i] = s_
         bm = self._bm25(query)
         return vec, bm / (bm + BM25_K)
 

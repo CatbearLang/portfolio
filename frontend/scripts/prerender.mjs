@@ -2,13 +2,14 @@
 // before JavaScript loads and by search engines, and a shared link shows its own title, text and picture.
 import fs from 'node:fs'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 
 const dist = path.resolve('dist')
-const { render, ui, projects, SITE, LINKEDIN, GITHUB, EMAIL } = await import(pathToFileURL(path.resolve('dist-ssr/entry-server.js')))
+const { render, ui, projects, monitor, SITE, LINKEDIN, GITHUB, EMAIL } = await import(pathToFileURL(path.resolve('dist-ssr/entry-server.js')))
 const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-const at = (lang, slug) => `${lang === 'es' ? 'es/' : ''}${slug ? `projects/${slug}/` : ''}`
+const at = (lang, slug) => `${lang === 'es' ? 'es/' : ''}${slug === 'monitor' ? 'monitor/' : slug ? `projects/${slug}/` : ''}`
 
 const head = (lang, p) => {
   const t = ui[lang], slug = p?.slug
@@ -36,15 +37,24 @@ const head = (lang, p) => {
 // The start page opens in Spanish for browsers set to Spanish, until the visitor picks a language.
 const pickLang = `<script>try{var l=localStorage.getItem('lang');if(!/^#./.test(location.hash)&&(l==='es'||(!l&&/^es\\b/i.test(navigator.language))))location.replace('es/'+location.search)}catch(e){}</script>`
 
+// The browser only runs this site's own scripts (plus the short ones written in the page, by their fingerprint) and only
+// talks to the assistant's server. If something ever got injected into a page, it could neither run nor send data out.
+const api = process.env.VITE_API_URL ? new URL(process.env.VITE_API_URL).origin : ''
+const withPolicy = html => {
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)
+  const policy = `default-src 'none'; script-src 'self' ${inline.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; connect-src 'self' ${api}; base-uri 'none'; form-action 'none'`
+  return html.replace(/<meta charset="UTF-8" \/>/i, m => `${m}\n    <meta http-equiv="Content-Security-Policy" content="${policy.replace(/ +/g, ' ')}" />\n    <meta name="referrer" content="strict-origin-when-cross-origin" />`)
+}
+
 const urls = []
 for (const lang of ['en', 'es']) {
-  for (const p of [null, ...projects]) {
+  for (const p of [null, ...projects, { slug: 'monitor', name: monitor[lang].title, [lang]: { tagline: monitor[lang].lead } }]) {
     const file = path.join(dist, at(lang, p?.slug), 'index.html')
     const html = shell.replace('<html lang="en">', `<html lang="${lang}">`)
       .replace(/<title>[\s\S]*?<\/title>/, () => head(lang, p) + (lang === 'en' && !p ? `\n    ${pickLang}` : ''))
       .replace('<div id="root"></div>', () => `<div id="root">${render({ lang, slug: p?.slug || null })}</div>`)
     fs.mkdirSync(path.dirname(file), { recursive: true })
-    fs.writeFileSync(file, html)
+    fs.writeFileSync(file, withPolicy(html))
     urls.push(SITE + at(lang, p?.slug))
   }
 }

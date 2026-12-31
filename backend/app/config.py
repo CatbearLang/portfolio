@@ -35,4 +35,13 @@ class Settings:
     client_ip_headers: list[str] = field(default_factory=lambda: [h.strip().lower() for h in os.getenv(
         "CLIENT_IP_HEADERS", "cf-connecting-ip").split(",") if h.strip()])
     trusted_proxy_hops: int = field(default_factory=lambda: int(os.getenv("TRUSTED_PROXY_HOPS", "1")))
+    # Optional parts. Each one is off until its variables are set.
+    database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", ""))
+    resend_api_key: str = field(default_factory=lambda: os.getenv("RESEND_API_KEY", ""))
+    contact_to: str = field(default_factory=lambda: os.getenv("CONTACT_TO", ""))
+    contact_from: str = field(default_factory=lambda: os.getenv("CONTACT_FROM") or "Portfolio <onboarding@resend.dev>")
+    mcp_enabled: bool = field(default_factory=lambda: os.getenv("MCP_ENABLED", "1") == "1")
+    # Host names /mcp answers to (Render sets the first one). Anything else is refused: DNS rebinding.
+    mcp_hosts: list[str] = field(default_factory=lambda: [h for h in (os.getenv("RENDER_EXTERNAL_HOSTNAME", ""), *os.getenv(
+        "MCP_HOSTS", "localhost:*,127.0.0.1:*").split(",")) if h])
     cors_origins: list[str] = field(default_factory=lambda: os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:4173").split(","))

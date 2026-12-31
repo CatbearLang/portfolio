@@ -13,6 +13,8 @@ from typing import Protocol
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableLambda
 
+from .meter import after_call, before_call
+
 
 class ChatLLM(Protocol):
     def complete(self, system: str, user: str) -> str: ...
@@ -26,10 +28,16 @@ class LangChainLLM:
                                timeout=timeout, max_retries=max_retries)
 
     def complete(self, system: str, user: str) -> str:
-        return str(self.chat.invoke([SystemMessage(system), HumanMessage(user)]).content).strip()
+        before_call()
+        return str(after_call(self.chat.invoke([SystemMessage(system), HumanMessage(user)])).content).strip()
 
     def with_tools(self, tools: list):
-        return self.chat.bind_tools(tools)
+        model = self.chat.bind_tools(tools)
+
+        def run(messages):
+            before_call()
+            return after_call(model.invoke(messages))
+        return RunnableLambda(run)
 
 
 class FakeLLM:
@@ -38,6 +46,7 @@ class FakeLLM:
     OFF = ["weather", "recipe", "bitcoin", "joke", "president", "clima", "receta", "calculadora", "calculator"]
 
     def complete(self, system: str, user: str) -> str:
+        before_call()
         if "grade retrieved" in system:
             return "1,2,3,4"
         if "Rewrite the visitor" in system:
@@ -57,10 +66,14 @@ class FakeLLM:
 
     def with_tools(self, tools: list):
         def run(messages):
+            before_call()
             q = str(messages[-1].content).lower()
             if any(w in q for w in self.OFF):
                 return AIMessage("Sorry, I can only answer questions about Lian and his projects.")
             names = {t.name for t in tools}
+            if "write_to_lian" in names and re.search(r"\b(tell|send|mandale|decile)\b", q):
+                text = re.sub(r"<[^>]+>", "", q).strip()
+                return AIMessage("", tool_calls=[{"name": "write_to_lian", "args": {"message": text}, "id": "call_m", "type": "tool_call"}])
             ui = []
             if "set_theme" in names and any(w in q for w in ("dark mode", "modo oscuro", "light mode", "modo claro")):
                 ui.append(("set_theme", {"theme": "dark" if ("dark" in q or "oscuro" in q) else "light"}))

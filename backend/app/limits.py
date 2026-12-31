@@ -76,19 +76,22 @@ class Window:
 
 
 class Quotas:
-    def __init__(self, per_ip_day: int = 8, burst: int = 3, burst_window: float = 60.0, global_day: int = 40):
+    def __init__(self, per_ip_day: int = 8, burst: int = 3, burst_window: float = 60.0, global_day: int = 40,
+                 take_global=None):
         self.per_ip_day, self.burst, self.window, self.global_day = per_ip_day, burst, burst_window, global_day
         self._lock = threading.Lock()
         self._day = date.today()
         self._ip_day: dict[str, int] = {}   # only visitors with an accepted question are stored, so both
         self._recent: dict[str, deque] = {}  # tables hold at most `global_day` entries per day
-        self._global = 0
+        self._own = DailyCap(global_day)
+        # The day's total can live in the database, so that a restart doesn't reset it. Visitors are never stored there.
+        self._take_global = take_global or (lambda: self._own.take())
 
     def check(self, ip: str) -> str | None:
         """Consume one free question; return a MSG key if refused."""
         with self._lock:
             if date.today() != self._day:
-                self._day, self._global = date.today(), 0
+                self._day = date.today()
                 self._ip_day.clear()
                 self._recent.clear()
             now, q = time.monotonic(), self._recent.get(ip) or deque()
@@ -98,12 +101,11 @@ class Quotas:
                 return "ip_quota"
             if len(q) >= self.burst:
                 return "burst"
-            if self._global >= self.global_day:
+            if not self._take_global():
                 return "global"
             q.append(now)
             self._recent[ip] = q
             self._ip_day[ip] = self._ip_day.get(ip, 0) + 1
-            self._global += 1
             return None
 
 

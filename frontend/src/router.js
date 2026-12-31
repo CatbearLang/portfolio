@@ -7,7 +7,9 @@ export const BASE = env.BASE_URL || '/'
 const HASH = env.VITE_ROUTER === 'hash'
 export const asset = path => (/^(https?:|data:)/.test(path) ? path : BASE + path)
 
-const path = r => `${r.lang === 'es' ? 'es/' : ''}${r.slug ? `projects/${r.slug}/` : ''}`
+// Pages that aren't a project.
+export const PAGES = ['monitor']
+const path = r => `${r.lang === 'es' ? 'es/' : ''}${PAGES.includes(r.slug) ? `${r.slug}/` : r.slug ? `projects/${r.slug}/` : ''}`
 export const href = r => (HASH ? `#${r.lang}-${r.slug || 'home'}` : BASE + path(r))
 
 export function parse(loc) {
@@ -16,8 +18,8 @@ export function parse(loc) {
     return m ? { lang: m[1], slug: m[2] === 'home' ? null : m[2] } : { lang: env.VITE_LANG || 'en', slug: null }
   }
   const rest = loc.pathname.startsWith(BASE) ? loc.pathname.slice(BASE.length) : loc.pathname.replace(/^\//, '')
-  const m = rest.match(/^(es\/)?(?:projects\/([\w-]+)\/?)?/)
-  return { lang: m[1] ? 'es' : 'en', slug: m[2] || null }
+  const m = rest.match(/^(es\/)?(?:projects\/([\w-]+)\/?|(monitor)\/?$)?/)
+  return { lang: m[1] ? 'es' : 'en', slug: m[2] || m[3] || null }
 }
 
 let route = null

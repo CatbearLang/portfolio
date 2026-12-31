@@ -35,6 +35,10 @@ CODE_REQUEST = re.compile(r"\b(source code|codigo fuente|repo|repos|repositorio\
 CONTACT = re.compile(r"\b(e-?mails?|correos?|mail)\b|\b(how|where) (can|do|could|should|would|to)\b.{0,20}\b(contact|reach|write to|message|get in touch|talk to)\b"
                      r"|\b(como|donde)\b.{0,20}\b(contact\w*|escrib\w*|comunic\w*|hablar con)\b|\b(get in touch|contact (details|info\w*)|datos de contacto)\b")
 WRITE_FOR_ME = re.compile(r"\b(write|draft|compose|redact\w*|escribi(me|r)?|escribeme|haceme|hazme)\b.{0,12}\b(an?|un|una|el|the) (e-?mail|mail|correo)\b")
+# "Tell Lian we'd like to interview him", "mandale un mensaje": the agent drafts it, when sending messages is set up.
+SEND_MESSAGE = re.compile(r"\b(send|leave|write) (him|lian) (an? |this )?(message|note|e-?mail|mail)\b|\b(send|leave|write) (an? |this )?(message|note|e-?mail|mail) (to|for) (him|lian)\b"
+                          r"|\b(tell|ask|let) (him|lian)\b.{3,}|\b(manda|envia|deja|escribi|escribe)(le|r|rle|selo)?\b.{0,20}\b(mensaje|nota|correo|mail|email)\b.{0,20}\b(a (lian|el)|para (lian|el)|que|diciendo\w*)\b"
+                          r"|\b(manda|envia|deja|escribi|escribe)le\b.{0,20}\b(mensaje|nota|correo|mail|email)\b|\b(decile|dile|avisale|preguntale|contale)\b.{3,}")
 PRIVATE = re.compile(r"\b(phone|telefono|celular|whatsapp|address|direccion|domicilio|salar\w*|sueldo|password\w*|contrasena\w*|cedula|dni|id card|api key|token)\b")
 
 # Obvious prompt-injection / jailbreak attempts (a cheap first layer, not a guarantee).
@@ -68,13 +72,15 @@ MSG = {
 }
 
 
-def prefilter(question: str) -> str | None:
+def prefilter(question: str, can_message: bool = False) -> str | None:
     """Return 'injection', 'private', 'contact', 'code_request' or None (= let the LLM router decide)."""
     q = norm(question)
     if INJECTION.search(q):
         return "injection"
     if PRIVATE.search(q):
         return "private"
+    if can_message and SEND_MESSAGE.search(q):
+        return None
     if CONTACT.search(q) and not WRITE_FOR_ME.search(q):
         return "contact"
     if CODE_REQUEST.search(q):

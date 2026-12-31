@@ -192,7 +192,7 @@ export const projects = [
   {
     slug: 'portfolio-assistant', name: 'Portfolio AI Assistant', accent: '#2563eb',
     cover: 'assistant', diagram: true, chatCta: true,
-    tags: ['Python', 'FastAPI', 'LangGraph', 'RAG', 'FAISS', 'React'],
+    tags: ['Python', 'FastAPI', 'LangGraph', 'RAG', 'MCP', 'FAISS', 'PostgreSQL + pgvector', 'React'],
     links: [[{ en: 'See the code on GitHub', es: 'Ver el código en GitHub' }, 'https://github.com/CatbearLang/portfolio']],
     en: {
       kind: 'Chat on this page · Public code',
@@ -215,12 +215,14 @@ export const projects = [
         ],
         decisions: [
           'A free model (through OpenRouter) and a free server (Render). The daily quota is small, so the suggested questions have answers prepared in advance, and if the server doesn’t respond, a simpler search in the browser takes over and says so.',
-          'The embeddings come from a small model on the same server, not from a paid service. Everything fits in 512 MB of memory: about 195 MB at the peak, measured in a local run.',
+          'The embeddings come from a small model on the same server, not from a paid service. Everything fits in 512 MB of memory: about 225 MB on the real server in December 2026.',
           'The model only proposes actions and the server decides. If someone hides an instruction in a question, the page still can’t do anything that isn’t on the list.',
+          'Security came before new features. I reviewed the assistant looking for ways to break it, fixed what I found and left an automatic test for each problem. The most serious one: a single huge request could use up the server’s memory.',
+          'Other AIs can read my documents through an MCP server, but it’s read-only and doesn’t use the model. So it can’t spend the questions of the people on this page.',
         ],
         results: [
           'Online on this page, with no monthly cost.',
-          '68 automatic tests for the server and 34 for the page. They run on every change, without using the real AI.',
+          '145 automatic tests for the server and 37 for the page. They run on every change, without using the real AI.',
         ],
         limits: [
           'The protections against malicious instructions lower the risk but don’t remove it.',
@@ -250,12 +252,14 @@ export const projects = [
         ],
         decisions: [
           'Un modelo gratuito (por OpenRouter) y un servidor gratuito (Render). La cuota diaria es chica, así que las preguntas sugeridas tienen respuestas preparadas de antemano y, si el servidor no responde, lo reemplaza una búsqueda más simple en el navegador, que lo avisa.',
-          'Los embeddings salen de un modelo chico en el mismo servidor y no de un servicio pago. Todo entra en 512 MB de memoria: unos 195 MB en el pico, medido en una prueba local.',
+          'Los embeddings salen de un modelo chico en el mismo servidor y no de un servicio pago. Todo entra en 512 MB de memoria: unos 225 MB en el servidor real en diciembre de 2026.',
           'El modelo solo propone acciones y el servidor decide. Si alguien esconde una instrucción en una pregunta, la página igual no puede hacer nada que no esté en la lista.',
+          'La seguridad fue antes que las funciones nuevas. Revisé el asistente buscando cómo romperlo, corregí lo que encontré y dejé una prueba automática por cada problema. El más grave: un solo pedido enorme podía agotar la memoria del servidor.',
+          'Otras IA pueden leer mis documentos por un servidor MCP, pero es de solo lectura y no usa el modelo. Así no puede gastar las preguntas de quienes están en esta página.',
         ],
         results: [
           'En línea en esta página, sin costo mensual.',
-          '68 pruebas automáticas del servidor y 34 de la página. Corren con cada cambio, sin usar la IA real.',
+          '145 pruebas automáticas del servidor y 37 de la página. Corren con cada cambio, sin usar la IA real.',
         ],
         limits: [
           'Las protecciones contra instrucciones maliciosas bajan el riesgo, pero no lo eliminan.',
