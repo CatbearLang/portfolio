@@ -4,8 +4,10 @@ Lian Yang is a Python & AI Integration Developer (FastAPI · React · LLMs) and 
 
 ## Contact
 
+To contact Lian, write to the email below.
+
+- Email: Catbeardarkworld@gmail.com
 - GitHub: https://github.com/CatbearLang
-- LinkedIn: https://www.linkedin.com/in/lianyang-dev
 - Portfolio: https://catbearlang.github.io/portfolio
 
 ## Summary

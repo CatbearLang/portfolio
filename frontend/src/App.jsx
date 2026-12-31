@@ -56,7 +56,7 @@ export default function App() {
           <a href="#projects" data-ui="nav-projects" onClick={e => goSection(e, 'projects')}>{t.nav.projects}</a>
           <a href="#experience" data-ui="nav-experience" onClick={e => goSection(e, 'experience')}>{t.nav.experience}</a>
           <a href="#contact" data-ui="nav-contact" onClick={e => goSection(e, 'contact')}>{t.nav.contact}</a>
-          <a className="icon-btn" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn">{Icon.linkedin}</a>
+          {LINKEDIN && <a className="icon-btn" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn">{Icon.linkedin}</a>}
           <a className="icon-btn" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub">{Icon.github}</a>
           <a className="btn small" href={cv} download data-ui="cv">{t.nav.cv}</a>
           <button className="icon-btn" data-ui="theme-toggle" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={dark ? t.nav.themeLight : t.nav.themeDark} title={dark ? t.nav.themeLight : t.nav.themeDark}>{dark ? Icon.sun : Icon.moon}</button>
@@ -159,7 +159,7 @@ function Home({ lang, t, cv, onAsk }) {
         <h2>{t.contactTitle}</h2><p>{t.contactText}</p>
         <div className="cta">
           <a className="btn" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          <a className="btn ghost" href={LINKEDIN} target="_blank" rel="noreferrer">{Icon.linkedin} LinkedIn</a>
+          {LINKEDIN && <a className="btn ghost" href={LINKEDIN} target="_blank" rel="noreferrer">{Icon.linkedin} LinkedIn</a>}
           <a className="btn ghost" href={GITHUB} target="_blank" rel="noreferrer">{Icon.github} GitHub</a>
           <a className="btn ghost" href={cv} download>{t.nav.cv} (PDF)</a>
         </div>

@@ -5,8 +5,10 @@ import { evaluation } from './evaluation.js'
 
 export const GITHUB = 'https://github.com/CatbearLang'
 export const EMAIL = 'Catbeardarkworld@gmail.com'
-export const LINKEDIN = 'https://www.linkedin.com/in/lianyang-dev'
-export const CV_VERSION = '2026-12-29'
+// Hidden for now: while it is empty, the page and the in-browser assistant leave LinkedIn out.
+// To bring it back, put the profile address here, in backend/app/guard.py and in backend/data/knowledge/profile.md.
+export const LINKEDIN = ''
+export const CV_VERSION = '2026-12-31'
 export const REPO = 'https://github.com/CatbearLang/portfolio'
 export const GLOSSUB_REPO = 'https://github.com/CatbearLang/GlosSub'
 
@@ -25,7 +27,7 @@ export const ui = {
     lookingTitle: 'What I’m looking for',
     looking: [['Job', 'Backend, full-stack or AI developer'], ['Where', 'Remote. I live in UTC−3, so I share the whole US Eastern workday'], ['Languages', 'Spanish (native) and English (C1)']],
     skillsTitle: 'What I can do', expTitle: 'Experience', eduTitle: 'Education',
-    contactTitle: 'Let’s talk', contactText: 'If you need a developer on your team, or you’re curious about one of the projects, write to me by email or LinkedIn. English and Spanish both work.',
+    contactTitle: 'Let’s talk', contactText: `If you need a developer on your team, or you’re curious about one of the projects, write to me by email${LINKEDIN && ' or LinkedIn'}. English and Spanish both work.`,
     readMore: 'See the project →', back: '← All projects',
     features: 'What you can do with it', built: 'What I did', note: 'Good to know', screenshots: 'Screenshots', scenes: 'Animated backgrounds', listen: 'Listen', tryIt: 'Try it now',
     techTitle: 'For technical readers', techIntro: 'How it works inside, why I built it this way and what it can’t do yet.', madeWith: 'Made with', how: 'How it works', architecture: 'Diagram', decisions: 'Decisions', results: 'Results', limits: 'Limits and next steps',
@@ -48,7 +50,7 @@ export const ui = {
     lookingTitle: 'Qué busco',
     looking: [['Puesto', 'Desarrollo backend, full-stack o de inteligencia artificial'], ['Dónde', 'Remoto. Vivo en UTC−3 y comparto toda la jornada laboral del este de EE. UU.'], ['Idiomas', 'Español (nativo) e inglés (C1)']],
     skillsTitle: 'Qué sé hacer', expTitle: 'Experiencia', eduTitle: 'Formación',
-    contactTitle: 'Hablemos', contactText: 'Si necesitás a alguien de desarrollo en tu equipo, o te dio curiosidad alguno de los proyectos, escribime por email o LinkedIn. Puede ser en español o en inglés.',
+    contactTitle: 'Hablemos', contactText: `Si necesitás a alguien de desarrollo en tu equipo, o te dio curiosidad alguno de los proyectos, escribime por email${LINKEDIN && ' o LinkedIn'}. Puede ser en español o en inglés.`,
     readMore: 'Ver el proyecto →', back: '← Todos los proyectos',
     features: 'Qué podés hacer', built: 'Qué hice yo', note: 'Para tener en cuenta', screenshots: 'Capturas', scenes: 'Fondos animados', listen: 'Escuchar', tryIt: 'Probalo ahora',
     techTitle: 'Para quien quiera los detalles técnicos', techIntro: 'Cómo funciona por dentro, por qué lo hice así y qué le falta.', madeWith: 'Hecho con', how: 'Cómo funciona', architecture: 'Diagrama', decisions: 'Decisiones', results: 'Resultados', limits: 'Límites y próximos pasos',

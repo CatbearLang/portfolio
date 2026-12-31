@@ -133,4 +133,4 @@ To update what the assistant knows, edit `backend/data/knowledge/*.md` and resta
 
 ## Author
 
-**Lian Yang** · [LinkedIn](https://www.linkedin.com/in/lianyang-dev) · [GitHub](https://github.com/CatbearLang) · Catbeardarkworld@gmail.com
+**Lian Yang** · [GitHub](https://github.com/CatbearLang) · Catbeardarkworld@gmail.com
