@@ -147,3 +147,11 @@ def test_the_key_never_reaches_the_log_even_inside_a_chained_error():
         import sys
         text = f.format(logging.LogRecord("x", logging.ERROR, "f", 1, "failed", None, sys.exc_info()))
     assert "FAKE-KEY" not in text and "Bearer ***" in text
+
+
+@pytest.mark.parametrize("q,expected", [
+    ("How do I connect my own AI through MCP? What is the address?", None), ("¿Cuál es la dirección del servidor MCP?", None),
+    ("mcp address please", None), ("What is Lian's address?", "private"), ("¿Cuál es su dirección?", "private"),
+    ("What is the MCP address and his phone number?", "private"), ("MCP address and api key", "private")])
+def test_the_mcp_address_is_public_but_personal_data_is_not(q, expected):
+    assert prefilter(q) == expected

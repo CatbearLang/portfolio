@@ -56,3 +56,8 @@ test('the address and the profiles appear only in the contact section, at the en
   assert.equal(app.match(/<Contact /g).length, 1)
   assert.doesNotMatch(rest.replace(/^import .*$|^const mailto.*$/gm, ''), /mailto\(|EMAIL|LINKEDIN|GITHUB|<CopyEmail/)
 })
+
+test('the address of the MCP server is public, personal data is not', () => {
+  for (const q of ['What is the address? I want to use MCP', '¿Cuál es la dirección del servidor MCP?']) assert.equal(classify(q), 'on_topic', q)
+  for (const q of ['What is his address?', 'MCP address and his phone number']) assert.equal(classify(q), 'private', q)
+})

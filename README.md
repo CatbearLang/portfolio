@@ -6,7 +6,7 @@ My portfolio, in English and Spanish. The start page says what I do and that I'm
 
 - Frontend: React + Vite, prerendered to static HTML on GitHub Pages, one address per project and language (`frontend/`)
 - Backend: FastAPI + LangGraph + LangChain, free Render instance, free LLM through OpenRouter (`backend/`)
-- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 148 backend tests (fake LLM, no network, a throwaway PostgreSQL) + 38 frontend tests (in-browser command matcher, content in both languages, contact address, media files)
+- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 155 backend tests (fake LLM, no network, a throwaway PostgreSQL) + 39 frontend tests (in-browser command matcher, content in both languages, contact address, media files)
 - Evaluation: `backend/eval/questions.jsonl` (39 labeled questions) and `python -m scripts.eval`
 
 ## Architecture

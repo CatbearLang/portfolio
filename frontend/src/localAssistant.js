@@ -66,7 +66,9 @@ const CODE_REQUEST = /\b(source code|codigo fuente|repo|repos|repositorio\w*|git
 const CONTACT = /\b(e-?mails?|correos?|mail)\b|\b(how|where) (can|do|could|should|would|to)\b.{0,20}\b(contact|reach|write to|message|get in touch|talk to)\b|\b(como|donde)\b.{0,20}\b(contact\w*|escrib\w*|comunic\w*|hablar con)\b|\b(get in touch|contact (details|info\w*)|datos de contacto)\b/
 const WRITE_FOR_ME = /\b(write|draft|compose|redact\w*|escribi(me|r)?|escribeme|haceme|hazme)\b.{0,12}\b(an?|un|una|el|the) (e-?mail|mail|correo)\b/
 const PRIVATE = /\b(phone|telefono|celular|whatsapp|address|direccion|domicilio|salar\w*|sueldo|password\w*|contrasena\w*|cedula|dni|id card|api key|token)\b/
-const PROFILE = /\b(lian|elf|reader|lector|glossub|stickman|codex|arcane|knockout|portfolio|project\w*|proyecto\w*|stack|skill\w*|habilidad\w*|tecnolog\w*|experien\w*|educa\w*|formacion|estudi\w*|universidad|university|tesis|thesis|work\w*|trabaj\w*|remot\w*|disponib\w*|availab\w*|contact\w*|linkedin|cv|resume|curriculum|ingles|english|idioma\w*|language\w*|serie\w*|subtit\w*|whisper|llm|rag|langgraph|react|python|fastapi|unity|game|juego|rust|assistant|asistente|chatbot|hire|contratar|freelance|role\w*|rol)\b/
+// The address of the MCP server is public; Lian's home address isn't.
+const MCP_ADDRESS = /\b(address|direccion)\b(?=.*\bmcp\b)|(?<=\bmcp\b)(.*?)\b(address|direccion)\b/g
+const PROFILE = /\b(lian|mcp|elf|reader|lector|glossub|stickman|codex|arcane|knockout|portfolio|project\w*|proyecto\w*|stack|skill\w*|habilidad\w*|tecnolog\w*|experien\w*|educa\w*|formacion|estudi\w*|universidad|university|tesis|thesis|work\w*|trabaj\w*|remot\w*|disponib\w*|availab\w*|contact\w*|linkedin|cv|resume|curriculum|ingles|english|idioma\w*|language\w*|serie\w*|subtit\w*|whisper|llm|rag|langgraph|react|python|fastapi|unity|game|juego|rust|assistant|asistente|chatbot|hire|contratar|freelance|role\w*|rol)\b/
 const PORTFOLIO_REPO = `${GITHUB}/portfolio`, STICKMAN_REPO = `${GITHUB}/codex-stickman-pipeline`
 const MSG = {
   code_request: { en: `You can see the code of GlosSub (${GLOSSUB_REPO}), Codex Stickman Pipeline (${STICKMAN_REPO}) and this portfolio with its assistant (${PORTFOLIO_REPO}). The code of ELF Reader and Arcane Knockout is not public, but I can explain how they work.`, es: `Podés ver el código de GlosSub (${GLOSSUB_REPO}), Codex Stickman Pipeline (${STICKMAN_REPO}) y este portfolio con su asistente (${PORTFOLIO_REPO}). El código de ELF Reader y Arcane Knockout no es público, pero puedo explicarte cómo funcionan.` },
@@ -78,7 +80,7 @@ const TRYING = /\b(try|probar|prueb\w*|download|descarg\w*|bajar|install|instala
 
 export function classify(question) {
   const q = norm(question)
-  if (PRIVATE.test(q)) return 'private'
+  if (PRIVATE.test(q.replace(MCP_ADDRESS, '$2'))) return 'private'
   if (CONTACT.test(q) && !WRITE_FOR_ME.test(q)) return 'contact'
   if (CODE_REQUEST.test(q)) return 'code_request'
   return PROFILE.test(q) ? 'on_topic' : 'off_topic'

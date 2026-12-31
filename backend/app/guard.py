@@ -40,6 +40,8 @@ SEND_MESSAGE = re.compile(r"\b(send|leave|write) (him|lian) (an? |this )?(messag
                           r"|\b(tell|ask|let) (him|lian)\b.{3,}|\b(manda|envia|deja|escribi|escribe)(le|r|rle|selo)?\b.{0,20}\b(mensaje|nota|correo|mail|email)\b.{0,20}\b(a (lian|el)|para (lian|el)|que|diciendo\w*)\b"
                           r"|\b(manda|envia|deja|escribi|escribe)le\b.{0,20}\b(mensaje|nota|correo|mail|email)\b|\b(decile|dile|avisale|preguntale|contale)\b.{3,}")
 PRIVATE = re.compile(r"\b(phone|telefono|celular|whatsapp|address|direccion|domicilio|salar\w*|sueldo|password\w*|contrasena\w*|cedula|dni|id card|api key|token)\b")
+# "What's the address of the MCP server?" is about a public web address, not about where Lian lives.
+MCP_ADDRESS = re.compile(r"\b(address|direccion)\b(?=.*\bmcp\b)|(?<=\bmcp\b)(.*?)\b(address|direccion)\b")
 
 # Obvious prompt-injection / jailbreak attempts (a cheap first layer, not a guarantee).
 INJECTION = re.compile(
@@ -77,7 +79,7 @@ def prefilter(question: str, can_message: bool = False) -> str | None:
     q = norm(question)
     if INJECTION.search(q):
         return "injection"
-    if PRIVATE.search(q):
+    if PRIVATE.search(MCP_ADDRESS.sub(r"\2", q)):
         return "private"
     if can_message and SEND_MESSAGE.search(q):
         return None
