@@ -227,6 +227,7 @@ export const projects = [
         limits: [
           'The protections against malicious instructions lower the risk but don’t remove it.',
           'It’s deliberately simple: a single agent that rephrases the search once and retries the answer once.',
+          'Two parts are built and tested but not switched on here yet: search and figures in PostgreSQL (pgvector), and messages that go out only when the visitor approves them.',
         ],
       },
       evaluation: evaluation.en,
@@ -264,6 +265,7 @@ export const projects = [
         limits: [
           'Las protecciones contra instrucciones maliciosas bajan el riesgo, pero no lo eliminan.',
           'Es simple a propósito: un solo agente, que reformula la búsqueda una vez y reintenta la respuesta una vez.',
+          'Hay dos partes hechas y probadas que todavía no están activadas acá: la búsqueda y los números en PostgreSQL (pgvector), y los mensajes que salen solo cuando el visitante los aprueba.',
         ],
       },
       evaluation: evaluation.es,

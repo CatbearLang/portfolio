@@ -1,0 +1,24 @@
+name: Check the live server
+
+# By hand, after a deploy: headers, limits and the MCP server, from outside. It never calls the model.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install --require-hashes -r requirements.txt
+      - run: python -m scripts.live_check https://lian-portfolio-api.onrender.com
