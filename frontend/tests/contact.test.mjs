@@ -11,8 +11,10 @@ const read = f => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8')
 
 test('the server and the assistant documents have the same address as the page', () => {
   assert.equal(read('backend/app/guard.py').match(/^EMAIL = "(.+)"$/m)[1], EMAIL)
-  assert.equal(read('backend/app/guard.py').match(/^LINKEDIN = "(.+)"$/m)[1], LINKEDIN)
-  assert.ok(read('backend/data/knowledge/profile.md').includes(`- Email: ${EMAIL}`))
+  assert.equal(read('backend/app/guard.py').match(/^LINKEDIN = "(.*)"$/m)[1], LINKEDIN)
+  const profile = read('backend/data/knowledge/profile.md')
+  assert.ok(profile.includes(`- Email: ${EMAIL}`))
+  assert.equal(/linkedin/i.test(profile + read('backend/data/suggested.json')), Boolean(LINKEDIN))
 })
 
 test('the in-browser assistant gives the address to whoever wants to write', () => {

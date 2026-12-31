@@ -16,8 +16,8 @@ const TRY = {
 }
 
 const CONTACT_MSG = {
-  en: `You can write to Lian at ${EMAIL}, in English or Spanish, or on LinkedIn (${LINKEDIN}). The CV is at the top of this page.`,
-  es: `Podés escribirle a Lian a ${EMAIL}, en español o en inglés, o por LinkedIn (${LINKEDIN}). El CV está arriba en esta página.`,
+  en: `You can write to Lian at ${EMAIL}, in English or Spanish${LINKEDIN && `, or on LinkedIn (${LINKEDIN})`}. The CV is at the top of this page.`,
+  es: `Podés escribirle a Lian a ${EMAIL}, en español o en inglés${LINKEDIN && `, o por LinkedIn (${LINKEDIN})`}. El CV está arriba en esta página.`,
 }
 
 const intents = [
@@ -70,7 +70,7 @@ const PROFILE = /\b(lian|elf|reader|lector|glossub|stickman|codex|arcane|knockou
 const PORTFOLIO_REPO = `${GITHUB}/portfolio`, STICKMAN_REPO = `${GITHUB}/codex-stickman-pipeline`
 const MSG = {
   code_request: { en: `You can see the code of GlosSub (${GLOSSUB_REPO}), Codex Stickman Pipeline (${STICKMAN_REPO}) and this portfolio with its assistant (${PORTFOLIO_REPO}). The code of ELF Reader and Arcane Knockout is not public, but I can explain how they work.`, es: `Podés ver el código de GlosSub (${GLOSSUB_REPO}), Codex Stickman Pipeline (${STICKMAN_REPO}) y este portfolio con su asistente (${PORTFOLIO_REPO}). El código de ELF Reader y Arcane Knockout no es público, pero puedo explicarte cómo funcionan.` },
-  private: { en: `I don't have that here, but Lian can answer it: write to ${EMAIL} or on LinkedIn (${LINKEDIN}).`, es: `Ese dato no lo tengo acá, pero Lian te lo puede responder: escribile a ${EMAIL} o por LinkedIn (${LINKEDIN}).` },
+  private: { en: `I don't have that here, but Lian can answer it: write to ${EMAIL}${LINKEDIN && ` or on LinkedIn (${LINKEDIN})`}.`, es: `Ese dato no lo tengo acá, pero Lian te lo puede responder: escribile a ${EMAIL}${LINKEDIN && ` o por LinkedIn (${LINKEDIN})`}.` },
   contact: CONTACT_MSG,
   off_topic: { en: 'Sorry, I can only answer questions about Lian, his experience and his projects.', es: 'Perdón, solo puedo responder sobre Lian, su experiencia y sus proyectos.' },
 }

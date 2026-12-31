@@ -152,7 +152,7 @@ function Contact({ lang, t, used }) {
         <a className="btn" href={mailto(e.jobSubject, e.jobBody)} onClick={used('email')}>{e.job}</a>
         <a className="btn ghost" href={mailto(e.projectSubject, e.projectBody)} onClick={used('email')}>{e.project}</a>
       </div>
-      <p className="elsewhere">{t.contactElsewhere} <a href={LINKEDIN} target="_blank" rel="noreferrer" onClick={used('linkedin')}>LinkedIn</a> <a href={GITHUB} target="_blank" rel="noreferrer" onClick={used('github')}>GitHub</a> <a href={cvFile(lang)} download onClick={used('cv')}>{t.cvLong}</a></p>
+      <p className="elsewhere">{t.contactElsewhere} {LINKEDIN && <><a href={LINKEDIN} target="_blank" rel="noreferrer" onClick={used('linkedin')}>LinkedIn</a> </>}<a href={GITHUB} target="_blank" rel="noreferrer" onClick={used('github')}>GitHub</a> <a href={cvFile(lang)} download onClick={used('cv')}>{t.cvLong}</a></p>
     </section>
   )
 }

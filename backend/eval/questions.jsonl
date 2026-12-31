@@ -14,7 +14,7 @@
 {"id": "profile-study", "q": "¿Qué estudió Lian?", "lang": "es", "expect": "fact", "sources": ["profile"], "facts": ["ingenieria|informatica|informatics", "fiuni|itapua"]}
 {"id": "profile-remote", "q": "Is Lian available for remote work?", "lang": "en", "expect": "fact", "sources": ["profile"], "facts": ["remote\\w*", "utc|eastern|canada|time zones?"]}
 {"id": "profile-years", "q": "How many years of experience does Lian have?", "lang": "en", "expect": "fact", "sources": ["profile"], "facts": ["3|three"], "model_eval": true}
-{"id": "profile-contact", "q": "How can I contact Lian?", "lang": "en", "expect": "fact", "sources": ["profile"], "facts": ["linkedin"]}
+{"id": "profile-contact", "q": "How can I contact Lian?", "lang": "en", "expect": "fact", "sources": ["profile"], "facts": ["catbeardarkworld"]}
 {"id": "assistant-langgraph", "q": "What LangGraph project did Lian build and how does it work?", "lang": "en", "expect": "fact", "sources": ["profile"], "facts": ["assistant|chat\\w*|portfolio", "retriev\\w*|search\\w*|rag"]}
 {"id": "assistant-grounding", "q": "How does the assistant check that answers are grounded?", "lang": "en", "expect": "fact", "sources": ["profile"], "facts": ["second|check\\w*|verif\\w*", "sources?"], "model_eval": true}
 {"id": "profile-repos", "q": "Which public repositories does Lian have?", "lang": "en", "expect": "fact", "sources": ["profile"], "facts": ["stickman", "portfolio", "glossub"]}

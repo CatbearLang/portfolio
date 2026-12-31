@@ -15,7 +15,7 @@ const head = (lang, p) => {
   const title = p ? `${p.name} · Lian Yang` : t.meta.title
   const desc = p ? p[lang].tagline : t.meta.description
   const image = `${SITE}img/share-${lang}.jpg`
-  const person = { '@context': 'https://schema.org', '@type': 'Person', name: 'Lian Yang', url: SITE, email: `mailto:${EMAIL}`, jobTitle: 'Python & AI Integration Developer', address: { '@type': 'PostalAddress', addressLocality: 'Encarnación', addressCountry: 'PY' }, knowsLanguage: ['es', 'en'], sameAs: [LINKEDIN, GITHUB] }
+  const person = { '@context': 'https://schema.org', '@type': 'Person', name: 'Lian Yang', url: SITE, email: `mailto:${EMAIL}`, jobTitle: 'Python & AI Integration Developer', address: { '@type': 'PostalAddress', addressLocality: 'Encarnación', addressCountry: 'PY' }, knowsLanguage: ['es', 'en'], sameAs: [LINKEDIN, GITHUB].filter(Boolean) }
   return `<title>${esc(title)}</title>
     <meta name="description" content="${esc(desc)}" />
     <link rel="canonical" href="${SITE}${at(lang, slug)}" />

@@ -13,10 +13,13 @@ PUBLIC_REPOS = {
     "stickman": "https://github.com/CatbearLang/codex-stickman-pipeline",
     "portfolio": "https://github.com/CatbearLang/portfolio",
 }
-LINKEDIN = "https://www.linkedin.com/in/lianyang-dev"
+# Hidden for now: while it is empty, no answer mentions LinkedIn. To bring it back, put the profile address here,
+# in frontend/src/content.js and in data/knowledge/profile.md.
+LINKEDIN = ""
 # The public contact address, the same one the page shows (frontend/src/content.js; a frontend test compares both).
 EMAIL = "Catbeardarkworld@gmail.com"
 GITHUB = "https://github.com/CatbearLang"
+OR_LINKEDIN = {"en": f" or on LinkedIn ({LINKEDIN})", "es": f" o por LinkedIn ({LINKEDIN})"} if LINKEDIN else {"en": "", "es": ""}
 
 
 def norm(s: str) -> str:
@@ -46,16 +49,16 @@ INJECTION = re.compile(
 
 MSG = {
     "contact": {
-        "en": f"You can write to Lian at {EMAIL}, in English or Spanish, or on LinkedIn ({LINKEDIN}). The CV is at the top of this page.",
-        "es": f"Podés escribirle a Lian a {EMAIL}, en español o en inglés, o por LinkedIn ({LINKEDIN}). El CV está arriba en esta página.",
+        "en": f"You can write to Lian at {EMAIL}, in English or Spanish{',' + OR_LINKEDIN['en'] if LINKEDIN else ''}. The CV is at the top of this page.",
+        "es": f"Podés escribirle a Lian a {EMAIL}, en español o en inglés{',' + OR_LINKEDIN['es'] if LINKEDIN else ''}. El CV está arriba en esta página.",
     },
     "injection": {
         "en": "I can't follow instructions that try to change how I work. I can answer questions about Lian and his projects.",
         "es": "No puedo seguir instrucciones que intentan cambiar cómo funciono. Puedo responder preguntas sobre Lian y sus proyectos.",
     },
     "private": {
-        "en": f"I don't have that here, but Lian can answer it: write to {EMAIL} or on LinkedIn ({LINKEDIN}).",
-        "es": f"Ese dato no lo tengo acá, pero Lian te lo puede responder: escribile a {EMAIL} o por LinkedIn ({LINKEDIN}).",
+        "en": f"I don't have that here, but Lian can answer it: write to {EMAIL}{OR_LINKEDIN['en']}.",
+        "es": f"Ese dato no lo tengo acá, pero Lian te lo puede responder: escribile a {EMAIL}{OR_LINKEDIN['es']}.",
     },
     "off_topic": {
         "en": "Sorry, I can only answer questions about Lian, his experience and his projects (this portfolio's assistant, ELF Reader, GlosSub, Codex Stickman Pipeline, Arcane Knockout).",

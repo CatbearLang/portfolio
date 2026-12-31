@@ -5,9 +5,11 @@ import { evaluation } from './evaluation.js'
 
 export const GITHUB = 'https://github.com/CatbearLang'
 export const EMAIL = 'Catbeardarkworld@gmail.com'
-export const LINKEDIN = 'https://www.linkedin.com/in/lianyang-dev'
+// Hidden for now: while it is empty, the page, the data for search engines and the in-browser assistant leave LinkedIn out.
+// To bring it back, put the profile address here, in backend/app/guard.py and in backend/data/knowledge/profile.md.
+export const LINKEDIN = ''
 export const SITE = 'https://catbearlang.github.io/portfolio/'
-export const CV_VERSION = '2026-12-29'
+export const CV_VERSION = '2026-12-31'
 export const REPO = 'https://github.com/CatbearLang/portfolio'
 export const GLOSSUB_REPO = 'https://github.com/CatbearLang/GlosSub'
 

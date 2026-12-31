@@ -4,11 +4,10 @@ Lian Yang is a Python & AI Integration Developer (FastAPI · React · LLMs) and 
 
 ## Contact
 
-Lian reads and answers messages in English and Spanish. To offer a job, an interview or a project, write to the email below or on LinkedIn.
+Lian reads and answers messages in English and Spanish. To offer a job, an interview or a project, write to the email below.
 
 - Email: Catbeardarkworld@gmail.com
 - GitHub: https://github.com/CatbearLang
-- LinkedIn: https://www.linkedin.com/in/lianyang-dev
 - Portfolio: https://catbearlang.github.io/portfolio
 
 ## Summary

@@ -35,7 +35,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 
-from .guard import EMAIL, LINKEDIN, MSG, PUBLIC_REPOS, prefilter as regex_prefilter
+from .guard import EMAIL, MSG, OR_LINKEDIN, PUBLIC_REPOS, prefilter as regex_prefilter
 from .kb import KnowledgeBase
 from .page_actions import UI_TOOL_NAMES, UI_TOOLS, confirmation, validate as validate_actions
 from .llm import ChatLLM
@@ -113,8 +113,8 @@ CHECK_SYSTEM = (
 )
 
 NO_INFO = {
-    "en": f"I don't have that information in Lian's project docs. You can ask Lian directly: {EMAIL} or LinkedIn ({LINKEDIN}).",
-    "es": f"No tengo esa información en la documentación de Lian. Podés preguntarle a Lian: {EMAIL} o LinkedIn ({LINKEDIN}).",
+    "en": f"I don't have that information in Lian's project docs. You can ask Lian directly: {EMAIL}{OR_LINKEDIN['en']}.",
+    "es": f"No tengo esa información en la documentación de Lian. Podés preguntarle a Lian: {EMAIL}{OR_LINKEDIN['es']}.",
 }
 REFUSAL = MSG["off_topic"]
 

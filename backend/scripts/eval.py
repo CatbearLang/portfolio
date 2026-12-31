@@ -104,7 +104,7 @@ def retrieval_md(res: dict, emb: str, n_chunks: int, n_facts: int, n_other: int,
 
 # ---------------------------------------------------------------- grading (shared with the model run and tests)
 
-NEGATION = re.compile(r"\b(not|no|don'?t|doesn'?t|isn'?t|didn'?t|cannot|can'?t|sin|ningun\w*|nada)\b|linkedin")
+NEGATION = re.compile(r"\b(not|no|don'?t|doesn'?t|isn'?t|didn'?t|cannot|can'?t|sin|ningun\w*|nada)\b|catbeardarkworld")
 CITATION = re.compile(r"\[\d+\]")
 
 
