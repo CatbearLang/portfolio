@@ -2,11 +2,11 @@
 
 **Live site:** https://catbearlang.github.io/portfolio
 
-My portfolio, in English and Spanish. Each project page says first what the project is for and what you can do with it, and leaves the technical part for the end. It includes an assistant that answers questions about my work from my project documents, shows its sources and **uses the page on request**: say "switch to dark mode", "open ELF Reader" or "take me to the contact section" and a cursor moves to the real control, highlights it and clicks it.
+My portfolio, in English and Spanish. The start page says what I do, that I'm available and how to write to me; each project page says first what the project is for and leaves the technical part for the end. It includes an assistant that answers questions about my work from my project documents, shows its sources and **uses the page on request**: say "switch to dark mode", "open ELF Reader" or "take me to the contact section" and a cursor moves to the real control, highlights it and clicks it.
 
-- Frontend: React + Vite, static on GitHub Pages (`frontend/`)
+- Frontend: React + Vite, prerendered to static HTML on GitHub Pages, one address per project and language (`frontend/`)
 - Backend: FastAPI + LangGraph + LangChain, free Render instance, free LLM through OpenRouter (`backend/`)
-- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 55 backend tests (fake LLM, no network) + 28 frontend tests (in-browser command matcher, content in both languages, media files)
+- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 68 backend tests (fake LLM, no network) + 33 frontend tests (in-browser command matcher, content in both languages, contact address, media files)
 - Evaluation: `backend/eval/questions.jsonl` (39 labeled questions) and `python -m scripts.eval`
 
 ## Architecture
@@ -16,8 +16,8 @@ flowchart LR
     U[Browser<br/>React + Vite] -- "POST /api/chat {question, lang, history}" --> API[FastAPI<br/>limits, cache]
     API --> G
     subgraph G[LangGraph StateGraph]
-        S((START)) --> P[prefilter<br/>regex: injection / personal data / code request]
-        P -- injection, personal data --> D[decline]
+        S((START)) --> P[prefilter<br/>regex: injection / personal data / contact / code request]
+        P -- injection, personal data, contact --> D[decline<br/>or public contact details]
         P -- code request --> RET[retrieve]
         P -- else --> A[generate_query_or_respond<br/>ChatOpenAI.bind_tools]
         A -- search tool --> T[tools<br/>search_portfolio_docs]
@@ -65,9 +65,14 @@ When the free backend is asleep, still waking up or out of quota, `frontend/src/
 - Per visitor 8 questions/day + burst 3/min; global 40 LLM questions/day (`IP_DAILY`, `IP_BURST`, `GLOBAL_DAILY`). Limits are in memory (single instance, they reset when the free instance restarts).
 - Visitor IP: taken from a header the hosting edge sets (`CLIENT_IP_HEADERS`, default `cf-connecting-ip`), else the `X-Forwarded-For` entry added by the nearest proxy (`TRUSTED_PROXY_HOPS`), never the leftmost entry, which the visitor can write. The server logs which source it used (not the IP).
 - Prompt-injection hardening (not a guarantee): regex prefilter; visitor text, history and documents wrapped in tags the prompts treat as data; the model never sees secrets; read-only search and whitelisted page tools; grounding check.
+- "What's Lian's email?" gets the public address right away, with no LLM call; phone, home address and salary are not given.
 - Suggested questions have answers prepared in advance (`backend/data/suggested.json`) and repeated questions hit an LRU cache: 0 API calls. The current ones were written by hand from the knowledge documents, and their trace says so; `python -m scripts.build_suggested` generates any missing one with the real graph.
 - Provider errors become a generic 502; keys never reach the browser or logs.
 - The page pings `/api/health` on load, so the free server starts waking up while the visitor reads, and a scheduled workflow ([keep-awake](.github/workflows/keep-awake.yml)) pings it every 10 minutes so it rarely sleeps. The health endpoint never calls the model.
+
+### Visit counts
+
+`POST /api/visit` writes one line to the server log per page view or contact click: event, page, language and the site the visitor came from. No cookies, IP addresses or identifiers, and browsers that send Global Privacy Control or Do Not Track aren't counted. Adding `?ref=company` to a shared link shows up as the source. At most `VISITS_DAILY` lines a day (2000).
 
 ## Evaluation
 
@@ -86,8 +91,11 @@ First model run (November 11, 2026, [results](backend/eval/results/models.md)), 
 ## Layout
 
 ```
-frontend/   React + Vite site (hash routing, EN/ES, light/dark, CV download, chat widget)
+frontend/   React + Vite site (EN/ES, light/dark, CV download, chat widget)
   src/content.js       all bilingual content (first for anyone, then the technical part)
+  src/router.js        addresses (/es/projects/glossub/) and page changes without reloading
+  src/track.js         anonymous visit counts
+  scripts/prerender.mjs one HTML file per page and language, with its share data, plus the sitemap
   src/evaluation.js    results of the assistant's evaluation, shown on its page
   src/intents.js       in-browser command matching (fallback)
   src/pageActions.js   visible execution of whitelisted page actions
@@ -128,7 +136,7 @@ To update what the assistant knows, edit `backend/data/knowledge/*.md` and resta
 
 ## Deployment
 
-- **Frontend:** GitHub Pages (`gh-pages` branch), built with `VITE_API_URL=<backend URL>`. `base: './'` + hash routing, so no server rewrites are needed.
+- **Frontend:** GitHub Pages (`gh-pages` branch), built with `VITE_API_URL=<backend URL>`. `npm run build` writes one HTML file per page under `/portfolio/`, so no server rewrites are needed; old `#/projects/…` links still open the right page. `npm run build:preview` makes a one-file version with relative paths, to look at it off the site.
 - **Backend:** Render web service, root `backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Environment: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `CORS_ORIGINS`, and optionally the variables in `backend/.env.example`. Free instances sleep after 15 minutes idle and take about a minute to wake up; the keep-awake workflow prevents most of that, and the widget's in-browser fallback covers the rest.
 
 ## Author

@@ -4,6 +4,9 @@ Lian Yang is a Python & AI Integration Developer (FastAPI · React · LLMs) and 
 
 ## Contact
 
+Lian reads and answers messages in English and Spanish. To offer a job, an interview or a project, write to the email below or on LinkedIn.
+
+- Email: Catbeardarkworld@gmail.com
 - GitHub: https://github.com/CatbearLang
 - LinkedIn: https://www.linkedin.com/in/lianyang-dev
 - Portfolio: https://catbearlang.github.io/portfolio
@@ -11,6 +14,10 @@ Lian Yang is a Python & AI Integration Developer (FastAPI · React · LLMs) and 
 ## Summary
 
 Informatics Engineering candidate (thesis stage) with 3 years of hands-on full-stack development in React and PostgreSQL. Lian builds programs that use AI for everyday things, such as learning a language with videos, listening to books that have no audiobook, or answering questions from documents. In technical terms: end-to-end AI pipelines (LLMs, speech recognition, TTS, image generation), workflow automations with n8n and containerized services with Docker and Kubernetes. Ships tested, documented, security-conscious software. From his CV: a Python developer who builds LLM applications end to end (RAG with cited answers, multi-stage AI pipelines, validated structured outputs) with offline tests, cost controls and secure defaults; seeking remote backend, full-stack or AI integration roles with US/Canada teams.
+
+## Availability and what Lian is looking for
+
+Lian is looking for work now: a remote job as a backend, full-stack or AI developer, and also takes one-off freelance projects such as automations with n8n, connecting an AI model to an existing system, or fixing and extending a web app. Based in Paraguay (UTC−3), with working hours that fit teams in the Americas. Works in Spanish (native) and English (C1). Pay and start date are discussed directly with Lian.
 
 ## Technical skills
 
@@ -50,7 +57,7 @@ Spanish (native), English (C1, as stated in his CV).
 
 The chat assistant on this site is Lian's LangGraph + RAG project. In simple terms, when a visitor asks something, it searches the documents about Lian's work, writes a short answer using only what it finds there, checks it and shows the sources; if the answer isn't in the documents, it says so. It can also use the page for the visitor. In technical terms, it is a FastAPI backend (Python) that runs a LangGraph StateGraph:
 
-- prefilter: fast regex rules catch obvious prompt-injection attempts, requests for personal data, and requests for project source code;
+- prefilter: fast regex rules catch obvious prompt-injection attempts, requests for personal data, and requests for project source code, and answer "how do I contact Lian?" with the public email, without using the LLM;
 - generate_query_or_respond: an LLM (built with LangChain's ChatOpenAI and bind_tools) decides whether to call the search_portfolio_docs retriever tool with an English search query, or to reply directly with a short polite refusal when the question is not about Lian (e.g. "write me a calculator"); the direct reply is sanitized (short, no code, no links). If the model's tool calling fails, a plain-text LLM router is used as a fallback;
 - tools: a LangGraph ToolNode runs the retriever tool: hybrid search over Lian's project documents, combining BM25 keyword scoring (60%) with real semantic embeddings from a small static model2vec model, minishlab/potion-base-8M, in an in-memory FAISS index (40%); the whole backend uses about 200 MB of RAM;
 - grade_documents: one LLM call grades the retrieved chunks and keeps only relevant ones; if none are relevant, rewrite_question reformulates the question and sends it back to the agent to search again (at most once), following the official LangGraph agentic RAG tutorial;

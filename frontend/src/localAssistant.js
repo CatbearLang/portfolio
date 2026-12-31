@@ -1,8 +1,8 @@
 // In-browser assistant: no backend, no API key. Curated bilingual answers built from content.js
 // plus BM25-style retrieval (MiniSearch) over the same knowledge docs the RAG backend indexes.
 import MiniSearch from 'minisearch'
-import kb from './kb.json'
-import { projects, education, experience, GITHUB, GLOSSUB_REPO, LINKEDIN } from './content.js'
+import kb from './kb.json' with { type: 'json' }
+import { projects, education, experience, EMAIL, GITHUB, GLOSSUB_REPO, LINKEDIN } from './content.js'
 
 const P = slug => projects.find(p => p.slug === slug)
 // "Name: what it is" and what you can do with it, taken from the project's page.
@@ -13,6 +13,11 @@ const about = (slug, l) => {
 const TRY = {
   en: `GlosSub is free and open source. You can download it for Windows, Mac or Linux from its repository: ${GLOSSUB_REPO}\n\nIt runs on your own computer. You need FFmpeg (a free video tool) and an AI to translate: your ChatGPT, Claude or Gemini account, or a local model.`,
   es: `GlosSub es gratis y de código abierto. Podés descargarlo para Windows, Mac o Linux desde su repositorio: ${GLOSSUB_REPO}\n\nFunciona en tu propia computadora. Necesitás FFmpeg (una herramienta de video gratuita) y una IA que traduzca: tu cuenta de ChatGPT, Claude o Gemini, o un modelo local.`,
+}
+
+const CONTACT_MSG = {
+  en: `You can write to Lian at ${EMAIL}, in English or Spanish, or on LinkedIn (${LINKEDIN}). The CV is at the top of this page.`,
+  es: `Podés escribirle a Lian a ${EMAIL}, en español o en inglés, o por LinkedIn (${LINKEDIN}). El CV está arriba en esta página.`,
 }
 
 const intents = [
@@ -39,11 +44,11 @@ const intents = [
     en: () => 'Experience, in Lian\'s own words:\n• ' + experience.en.map(e => `${e[0]}${e[1] ? ` (${e[1]})` : ''}: ${e[2]}`).join('\n• '),
     es: () => 'Experiencia, contada por Lian:\n• ' + experience.es.map(e => `${e[0]}${e[1] ? ` (${e[1]})` : ''}: ${e[2]}`).join('\n• ') },
   { id: 'availability', src: 'profile.md', kw: 'available availability disponible disponibilidad remote remoto hire contratar open roles where donde paraguay timezone horario',
-    en: () => 'Lian is based in Paraguay and is open to remote full-stack, backend and AI-automation roles, with USA/Canada teams first and other English- or Spanish-speaking teams too.',
-    es: () => 'Lian vive en Paraguay y está abierto a roles remotos full-stack, backend y de automatización con IA, priorizando equipos de EE.UU./Canadá y también otros de habla inglesa o española.' },
+    en: () => `Yes. Lian is looking for a remote job in backend, full-stack or AI development, and also takes one-off projects. Lian lives in Paraguay (UTC−3) and works in English and Spanish.\n\nTo set up an interview, write to ${EMAIL}.`,
+    es: () => `Sí. Lian busca trabajo remoto en backend, full-stack o inteligencia artificial, y también toma proyectos puntuales. Vive en Paraguay (UTC−3) y trabaja en español y en inglés.\n\nPara coordinar una entrevista, escribile a ${EMAIL}.` },
   { id: 'contact', src: 'profile.md', kw: 'contact contacto reach linkedin github message mensaje hablar talk',
-    en: () => `You can reach Lian on LinkedIn (${LINKEDIN}) or see his code on GitHub (${GITHUB}).`,
-    es: () => `Podés contactar a Lian por LinkedIn (${LINKEDIN}) o ver su código en GitHub (${GITHUB}).` },
+    en: () => CONTACT_MSG.en,
+    es: () => CONTACT_MSG.es },
   { id: 'assistant', src: 'profile.md', kw: 'assistant asistente chatbot bot rag langgraph how you work funcionás funciona this site sitio',
     en: () => 'This chat is one of Lian\'s projects. When you ask something, it searches the documents about his work, writes an answer only with what it finds there and shows you the source. It can also use this page: change the theme or language, open a project or download the CV.\n\nIn technical terms, it is a LangGraph agent on a FastAPI server, with RAG over a hybrid search (BM25 + embeddings) and a second check of each answer. Right now you are seeing a simpler version that runs in your browser without AI, because the AI server did not respond.',
     es: () => 'Este chat es uno de los proyectos de Lian. Cuando preguntás algo, busca en los documentos sobre su trabajo, escribe la respuesta solo con lo que encuentra ahí y te muestra la fuente. También puede usar esta página: cambiar el tema o el idioma, abrir un proyecto o descargar el CV.\n\nEn términos técnicos, es un agente de LangGraph en un servidor FastAPI, con RAG sobre una búsqueda híbrida (BM25 + embeddings) y una segunda revisión de cada respuesta. Ahora estás viendo una versión más simple que corre en tu navegador sin IA, porque el servidor de IA no respondió.' },
@@ -58,12 +63,15 @@ const cIdx = new MiniSearch(opts); cIdx.addAll(kb.map(c => ({ ...c, kw: '' })))
 
 // Guard before retrieval (mirrors backend/app/guard.py; the backend adds an LLM router on top).
 const CODE_REQUEST = /\b(source code|codigo fuente|repo|repos|repositorio\w*|github|clonar|clone)\b|\b(su|sus|tu|tus|el|del|his|your)\s+(codigo|code)\b(?!\s+(de|para|for|to)\s+(una?|an?)\b)/
-const PRIVATE = /\b(e-?mail|correo|phone|telefono|celular|whatsapp|address|direccion|domicilio|salar\w*|sueldo|password\w*|contrasena\w*|cedula|dni|id card|api key|token)\b/
+const CONTACT = /\b(e-?mails?|correos?|mail)\b|\b(how|where) (can|do|could|should|would|to)\b.{0,20}\b(contact|reach|write to|message|get in touch|talk to)\b|\b(como|donde)\b.{0,20}\b(contact\w*|escrib\w*|comunic\w*|hablar con)\b|\b(get in touch|contact (details|info\w*)|datos de contacto)\b/
+const WRITE_FOR_ME = /\b(write|draft|compose|redact\w*|escribi(me|r)?|escribeme|haceme|hazme)\b.{0,12}\b(an?|un|una|el|the) (e-?mail|mail|correo)\b/
+const PRIVATE = /\b(phone|telefono|celular|whatsapp|address|direccion|domicilio|salar\w*|sueldo|password\w*|contrasena\w*|cedula|dni|id card|api key|token)\b/
 const PROFILE = /\b(lian|elf|reader|lector|glossub|stickman|codex|arcane|knockout|portfolio|project\w*|proyecto\w*|stack|skill\w*|habilidad\w*|tecnolog\w*|experien\w*|educa\w*|formacion|estudi\w*|universidad|university|tesis|thesis|work\w*|trabaj\w*|remot\w*|disponib\w*|availab\w*|contact\w*|linkedin|cv|resume|curriculum|ingles|english|idioma\w*|language\w*|serie\w*|subtit\w*|whisper|llm|rag|langgraph|react|python|fastapi|unity|game|juego|rust|assistant|asistente|chatbot|hire|contratar|freelance|role\w*|rol)\b/
 const PORTFOLIO_REPO = `${GITHUB}/portfolio`, STICKMAN_REPO = `${GITHUB}/codex-stickman-pipeline`
 const MSG = {
   code_request: { en: `You can see the code of GlosSub (${GLOSSUB_REPO}), Codex Stickman Pipeline (${STICKMAN_REPO}) and this portfolio with its assistant (${PORTFOLIO_REPO}). The code of ELF Reader and Arcane Knockout is not public, but I can explain how they work.`, es: `Podés ver el código de GlosSub (${GLOSSUB_REPO}), Codex Stickman Pipeline (${STICKMAN_REPO}) y este portfolio con su asistente (${PORTFOLIO_REPO}). El código de ELF Reader y Arcane Knockout no es público, pero puedo explicarte cómo funcionan.` },
-  private: { en: `I can't share personal data. To contact Lian, use LinkedIn (${LINKEDIN}).`, es: `No puedo compartir datos personales. Para contactar a Lian, usá LinkedIn (${LINKEDIN}).` },
+  private: { en: `I don't have that here, but Lian can answer it: write to ${EMAIL} or on LinkedIn (${LINKEDIN}).`, es: `Ese dato no lo tengo acá, pero Lian te lo puede responder: escribile a ${EMAIL} o por LinkedIn (${LINKEDIN}).` },
+  contact: CONTACT_MSG,
   off_topic: { en: 'Sorry, I can only answer questions about Lian, his experience and his projects.', es: 'Perdón, solo puedo responder sobre Lian, su experiencia y sus proyectos.' },
 }
 const TRYING = /\b(try|probar|prueb\w*|download|descarg\w*|bajar|install|instalar)\b/
@@ -71,6 +79,7 @@ const TRYING = /\b(try|probar|prueb\w*|download|descarg\w*|bajar|install|instala
 export function classify(question) {
   const q = norm(question)
   if (PRIVATE.test(q)) return 'private'
+  if (CONTACT.test(q) && !WRITE_FOR_ME.test(q)) return 'contact'
   if (CODE_REQUEST.test(q)) return 'code_request'
   return PROFILE.test(q) ? 'on_topic' : 'off_topic'
 }
@@ -95,6 +104,6 @@ export function localAnswer(question, lang = 'en') {
     return { answer: pre + text, sources: [{ id: 1, source: c.source, title: c.title }] }
   }
   return { answer: l === 'es'
-    ? `No encontré eso en la documentación de los proyectos, así que prefiero no inventar. Podés preguntar por sus proyectos, stack, formación o disponibilidad, o escribirle por LinkedIn (${LINKEDIN}) o ver GitHub (${GITHUB}).`
-    : `I couldn't find that in the project docs, so I won't guess. Try asking about his projects, stack, education or availability, or reach him on LinkedIn (${LINKEDIN}) or GitHub (${GITHUB}).`, sources: [] }
+    ? `No encontré eso en la documentación de los proyectos, así que prefiero no inventar. Podés preguntar por sus proyectos, stack, formación o disponibilidad, o escribirle a ${EMAIL}.`
+    : `I couldn't find that in the project docs, so I won't guess. Try asking about his projects, stack, education or availability, or write to Lian at ${EMAIL}.`, sources: [] }
 }

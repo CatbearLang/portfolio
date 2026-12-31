@@ -2,6 +2,7 @@
 // so the visitor sees the assistant use the page the same way they would. Only these action types exist.
 import { PROJECTS, SECTIONS } from './intents.js'
 import { projects, CV_VERSION } from './content.js'
+import { asset, current, navigate } from './router.js'
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -52,10 +53,10 @@ async function show(el, click = true) {
 }
 
 async function goHome() {
-  if (!/^#\/projects\//.test(window.location.hash)) return
+  if (!current().slug) return
   const home = $('[data-ui="home"]')
   if (home) await show(home)
-  else window.location.hash = '#/'
+  else navigate({ slug: null })
   await sleep(150)
 }
 
@@ -117,7 +118,7 @@ async function runOne({ type, value }, t) {
     await sleep(80)
     const card = $(`[data-ui="project-${value}"]`)
     if (card) await show(card)
-    else window.location.hash = `#/projects/${value}`
+    else navigate({ slug: value })
     return fill(t.done.project, projects.find(p => p.slug === value)?.name || value)
   }
   if (type === 'download_cv') {
@@ -128,7 +129,7 @@ async function runOne({ type, value }, t) {
     else {
       if (btn) await show(btn, false)
       const a = document.createElement('a')
-      a.href = `cv/Lian_Yang_CV_${value.toUpperCase()}.pdf?v=${CV_VERSION}`; a.download = ''
+      a.href = asset(`cv/Lian_Yang_CV_${value.toUpperCase()}.pdf?v=${CV_VERSION}`); a.download = ''
       document.body.appendChild(a); a.click(); a.remove()
     }
     return fill(t.done.cv, value === 'en' ? 'English' : 'español')

@@ -178,5 +178,113 @@
     }
    ]
   }
+ },
+ {
+  "lang": "es",
+  "question": "¿Está disponible para trabajar?",
+  "response": {
+   "answer": "Sí. Lian busca trabajo remoto en backend, full-stack o inteligencia artificial, y también toma proyectos puntuales, como automatizaciones con n8n o conectar un modelo de IA a un sistema que ya existe [1].\n\nVive en Paraguay (UTC−3) y trabaja en español y en inglés [1]. Para coordinar una entrevista, escribile a Catbeardarkworld@gmail.com [2].",
+   "trace": [
+    {
+     "node": "prepared",
+     "detail": "respuesta escrita de antemano con los documentos citados; la IA no se usó para esta pregunta"
+    }
+   ],
+   "sources": [
+    {
+     "id": 1,
+     "source": "profile",
+     "title": "Lian Yang — Profile › Availability and what Lian is looking for",
+     "snippet": "## Availability and what Lian is looking for\n\nLian is looking for work now: a remote job as a backend, full-stack or AI developer, and also takes one-off freelance projects such as automations with n8n, connecting an AI model to an existing system, or fixing and extending a web app. Based in Paraguay (UTC−3), with working hours that fit teams in the Americas. Works in Spanish (native) and English "
+    },
+    {
+     "id": 2,
+     "source": "profile",
+     "title": "Lian Yang — Profile › Contact",
+     "snippet": "## Contact\n\nLian reads and answers messages in English and Spanish. To offer a job, an interview or a project, write to the email below or on LinkedIn.\n\n- Email: Catbeardarkworld@gmail.com\n- GitHub: https://github.com/CatbearLang\n- LinkedIn: https://www.linkedin.com/in/lianyang-dev\n- Portfolio: https://catbearlang.github.io/portfolio"
+    }
+   ]
+  }
+ },
+ {
+  "lang": "es",
+  "question": "¿Qué experiencia tiene?",
+  "response": {
+   "answer": "Lian trabaja freelance desde 2023: hace y mantiene aplicaciones web para pequeñas empresas, con pantallas en React, servidor y base de datos PostgreSQL [1].\n\nAdemás publica proyectos propios. GlosSub, por ejemplo, es un programa de código abierto para Windows, Mac y Linux [2].",
+   "trace": [
+    {
+     "node": "prepared",
+     "detail": "respuesta escrita de antemano con los documentos citados; la IA no se usó para esta pregunta"
+    }
+   ],
+   "sources": [
+    {
+     "id": 1,
+     "source": "profile",
+     "title": "Lian Yang — Profile › Experience",
+     "snippet": "## Experience\n\n- Freelance Full-Stack Developer & Open-Source Contributor, remote (2023 – present, 3 years): web applications for small-business clients with React frontends, backend services and PostgreSQL; turning client requirements into working features, from data modeling and API design to delivery and post-launch support; diagnosing and fixing issues in existing codebases and shipping increm"
+    },
+    {
+     "id": 2,
+     "source": "profile",
+     "title": "Lian Yang — Profile › Projects",
+     "snippet": "## Projects\n\n- This portfolio's AI assistant (LangGraph + RAG, and it can control the page)\n- ELF Reader: Android e-book reader that reads aloud with voices generated on the device\n- GlosSub: free, open-source program for Windows, Mac and Linux that adds subtitles in two languages to a video and uses colors to show which word means what, to learn languages\n- Codex Stickman Pipeline: one command tu"
+    }
+   ]
+  }
+ },
+ {
+  "lang": "en",
+  "question": "Is Lian available for work?",
+  "response": {
+   "answer": "Yes. Lian is looking for a remote job in backend, full-stack or AI development, and also takes one-off projects, such as automations with n8n or connecting an AI model to a system you already have [1].\n\nLian lives in Paraguay (UTC−3) and works in English and Spanish [1]. To set up an interview, write to Catbeardarkworld@gmail.com [2].",
+   "trace": [
+    {
+     "node": "prepared",
+     "detail": "answer written in advance from the cited documents; the AI wasn't used for this question"
+    }
+   ],
+   "sources": [
+    {
+     "id": 1,
+     "source": "profile",
+     "title": "Lian Yang — Profile › Availability and what Lian is looking for",
+     "snippet": "## Availability and what Lian is looking for\n\nLian is looking for work now: a remote job as a backend, full-stack or AI developer, and also takes one-off freelance projects such as automations with n8n, connecting an AI model to an existing system, or fixing and extending a web app. Based in Paraguay (UTC−3), with working hours that fit teams in the Americas. Works in Spanish (native) and English "
+    },
+    {
+     "id": 2,
+     "source": "profile",
+     "title": "Lian Yang — Profile › Contact",
+     "snippet": "## Contact\n\nLian reads and answers messages in English and Spanish. To offer a job, an interview or a project, write to the email below or on LinkedIn.\n\n- Email: Catbeardarkworld@gmail.com\n- GitHub: https://github.com/CatbearLang\n- LinkedIn: https://www.linkedin.com/in/lianyang-dev\n- Portfolio: https://catbearlang.github.io/portfolio"
+    }
+   ]
+  }
+ },
+ {
+  "lang": "en",
+  "question": "What experience does Lian have?",
+  "response": {
+   "answer": "Lian has worked freelance since 2023, building and maintaining web apps for small businesses, with React screens, a server and a PostgreSQL database [1].\n\nLian also publishes personal projects. GlosSub, for example, is an open-source program for Windows, Mac and Linux [2].",
+   "trace": [
+    {
+     "node": "prepared",
+     "detail": "answer written in advance from the cited documents; the AI wasn't used for this question"
+    }
+   ],
+   "sources": [
+    {
+     "id": 1,
+     "source": "profile",
+     "title": "Lian Yang — Profile › Experience",
+     "snippet": "## Experience\n\n- Freelance Full-Stack Developer & Open-Source Contributor, remote (2023 – present, 3 years): web applications for small-business clients with React frontends, backend services and PostgreSQL; turning client requirements into working features, from data modeling and API design to delivery and post-launch support; diagnosing and fixing issues in existing codebases and shipping increm"
+    },
+    {
+     "id": 2,
+     "source": "profile",
+     "title": "Lian Yang — Profile › Projects",
+     "snippet": "## Projects\n\n- This portfolio's AI assistant (LangGraph + RAG, and it can control the page)\n- ELF Reader: Android e-book reader that reads aloud with voices generated on the device\n- GlosSub: free, open-source program for Windows, Mac and Linux that adds subtitles in two languages to a video and uses colors to show which word means what, to learn languages\n- Codex Stickman Pipeline: one command tu"
+    }
+   ]
+  }
  }
 ]

@@ -6,85 +6,94 @@ import { evaluation } from './evaluation.js'
 export const GITHUB = 'https://github.com/CatbearLang'
 export const EMAIL = 'Catbeardarkworld@gmail.com'
 export const LINKEDIN = 'https://www.linkedin.com/in/lianyang-dev'
+export const SITE = 'https://catbearlang.github.io/portfolio/'
 export const CV_VERSION = '2026-12-29'
 export const REPO = 'https://github.com/CatbearLang/portfolio'
 export const GLOSSUB_REPO = 'https://github.com/CatbearLang/GlosSub'
 
 export const ui = {
   en: {
-    nav: { projects: 'Projects', experience: 'Experience', contact: 'Contact', cv: 'CV', themeDark: 'Switch to dark mode', themeLight: 'Switch to light mode' },
-    role: 'Python & AI Integration Developer',
-    roleSub: '3 years of freelance work · Remote from Paraguay',
-    hero: ['I build programs that use artificial intelligence for everyday things: learning a language with the videos you enjoy, listening to a book that has no audiobook, or getting an answer without reading a whole website.', 'I’m looking for a remote job as a backend, full-stack or AI developer.'],
-    ctaProjects: 'See projects', ctaContact: 'Contact me',
-    ask: { title: 'Ask about my work', sub: 'This assistant is one of my projects. It answers from my documents and can move around the page for you.', placeholder: 'Ask about my work…', send: 'Ask', prompts: [['How does GlosSub help you learn languages?', false], ['What is his tech stack?', false], ['Show me the ELF Reader project', true]] },
-    projectsTitle: 'What I’ve built', projectsIntro: 'Here’s what each project is for. Open any of them to see it working and how I made it.',
-    otherProjects: 'Other projects',
-    aboutTitle: 'About me',
-    about: ['I’m a developer from Encarnación, Paraguay. For 3 years I’ve worked freelance on web apps for small businesses, from the screens people use to the server and the database behind them.', 'In my own projects I work with AI: programs that understand speech, translate, read aloud or answer questions. AI makes mistakes, so I put effort into what makes it dependable: checking what it writes, setting spending limits and testing before I publish.', 'I’m also finishing a degree in Informatics Engineering and working on my thesis.'],
-    lookingTitle: 'What I’m looking for',
-    looking: [['Job', 'Backend, full-stack or AI developer'], ['Where', 'Remote. I live in UTC−3, so I share the whole US Eastern workday'], ['Languages', 'Spanish (native) and English (C1)']],
-    skillsTitle: 'What I can do', expTitle: 'Experience', eduTitle: 'Education',
-    contactTitle: 'Let’s talk', contactText: 'If you need a developer on your team, or you’re curious about one of the projects, write to me by email or LinkedIn. English and Spanish both work.',
-    readMore: 'See the project →', back: '← All projects',
+    nav: { projects: 'Projects', experience: 'Experience', contact: 'Email me', cv: 'CV', theme: 'Switch between light and dark', menu: 'Main' },
+    meta: { title: 'Lian Yang, Python, web and AI developer', description: 'Lian Yang builds web apps, APIs and AI tools. 3 years of freelance work, available for remote jobs and projects from Paraguay (UTC−3). English and Spanish.' },
+    skip: 'Skip to content', home: 'Lian Yang, home',
+    status: 'Available for remote work',
+    headline: 'I build web apps, APIs and AI tools, from the first idea to the release.',
+    lead: 'I’m Lian Yang, a developer with 3 years of freelance work for small businesses. I write the server in Python, the screens in React, and connect AI models where they save people time.',
+    facts: [['Looking for', 'A remote job in backend, full-stack or AI. One-off projects too.'], ['Based in', 'Paraguay (UTC−3), with hours that fit teams in the Americas.'], ['Languages', 'Spanish (native) and English (C1).']],
+    heroCaption: 'GlosSub, my open-source program to learn languages with videos',
+    email: { write: 'Email me', copy: 'Copy address', copied: 'Copied', job: 'Write about a job', project: 'Write about a project',
+      jobSubject: 'A job for Lian Yang', jobBody: 'Hi Lian,\n\nRole:\nCompany:\nType of contract:\n\n', projectSubject: 'A project for Lian Yang', projectBody: 'Hi Lian,\n\nWhat I need:\nWhen I need it:\n\n' },
+    cvLong: 'Download CV (PDF)',
+    projectsTitle: 'Projects you can check for yourself', projectsIntro: 'Three of them have public code, and one is running on this page.',
+    shows: 'What it shows', otherProjects: 'More projects',
+    helpTitle: 'What I can do for you', alsoTitle: 'I also work with',
+    also: 'pytest, GitHub Actions, Docker, Kubernetes (intermediate), FFmpeg, Unity and C#.',
+    ask: { title: 'In a hurry? Ask my assistant.', sub: 'I built it. It answers from my documents, shows its sources and can move around the page for you.', placeholder: 'Ask about my work', send: 'Ask', prompts: [['Is Lian available for work?', false], ['What experience does Lian have?', false], ['Show me the ELF Reader project', true]] },
+    expTitle: 'Experience', before: 'Before', eduTitle: 'Education', aboutTitle: 'About me',
+    about: 'I’m from Encarnación, Paraguay, and I’m finishing a degree in Informatics Engineering. AI makes mistakes, so most of my effort goes into what makes it dependable: checking what it writes, limiting what it can spend and testing before I publish.',
+    contactTitle: 'Tell me what you need', contactText: 'You may be hiring, or need something built or fixed. A couple of lines are enough to start, in English or Spanish.',
+    contactElsewhere: 'Also on',
+    readMore: 'See the project', back: 'All projects', next: 'Next project',
+    projectContact: 'Need something like this?',
     features: 'What you can do with it', built: 'What I did', note: 'Good to know', screenshots: 'Screenshots', scenes: 'Animated backgrounds', listen: 'Listen', tryIt: 'Try it now',
     techTitle: 'For technical readers', techIntro: 'How it works inside, why I built it this way and what it can’t do yet.', madeWith: 'Made with', how: 'How it works', architecture: 'Diagram', decisions: 'Decisions', results: 'Results', limits: 'Limits and next steps',
-    chat: { title: 'Ask about my work', hint: 'I answer only from the documents about Lian’s projects and show you where each answer comes from. I can also use this page for you.', localMode: 'Quick mode: search in your browser (the AI server isn’t ready)', fallbackNote: 'The AI server isn’t available. Quick answer without AI:', aiMode: 'AI assistant', placeholder: 'e.g. “dark mode” or “How does GlosSub work?”', send: 'Send', thinking: 'Thinking…', waking: 'Waking up the AI server… (can take up to a minute)', sources: 'Sources', commandsLabel: 'Tell it what to do', questionsLabel: 'Or ask', commands: ['Switch to dark mode', 'Show me the ELF Reader project', 'Take me to the contact section'], suggestions: ['How does GlosSub help you learn languages?', 'How can I try GlosSub?', 'What LangGraph project did he build and how does it work?', 'What is his tech stack?'], trace: 'How it got this answer', sourcesTitle: 'Passages used', cachedNote: 'prepared in advance (0 API calls)', lruNote: 'saved answer (0 API calls)', tooLong: 'Please keep questions under 300 characters.', limitNote: 'Your own questions: 8 per day · max 300 characters', localCmd: 'Done in your browser while the AI server isn’t available.', localTrace: 'in-browser intent matching (no LLM): the AI server was not available' },
+    chat: { title: 'Ask about my work', hint: 'I answer from Lian’s documents and show you where each answer comes from. I can also use this page for you.', localMode: 'Quick mode: search in your browser (the AI server isn’t ready)', fallbackNote: 'The AI server isn’t available. Quick answer without AI:', aiMode: 'AI assistant', placeholder: 'e.g. “dark mode” or “How does GlosSub work?”', send: 'Send', thinking: 'Thinking…', waking: 'Waking up the AI server… (can take up to a minute)', sources: 'Sources', commandsLabel: 'Tell it what to do', questionsLabel: 'Or ask', commands: ['Show me the ELF Reader project', 'Switch to dark mode', 'Take me to the contact section'], suggestions: ['Is Lian available for work?', 'What experience does Lian have?', 'What is his tech stack?', 'What LangGraph project did he build and how does it work?', 'How does GlosSub help you learn languages?'], trace: 'How it got this answer', sourcesTitle: 'Passages used', cachedNote: 'prepared in advance (0 API calls)', lruNote: 'saved answer (0 API calls)', tooLong: 'Please keep questions under 300 characters.', limitNote: 'Your own questions: 8 per day · max 300 characters', localCmd: 'Done in your browser while the AI server isn’t available.', localTrace: 'in-browser intent matching (no LLM): the AI server was not available' },
     done: { dark: 'Done, dark mode is on.', light: 'Done, light mode is on.', alreadyDark: 'It’s already in dark mode.', alreadyLight: 'It’s already in light mode.', en: 'Done, the page is now in English.', es: 'Listo, la página está en español.', alreadyLang: 'The page is already in that language.', section: 'Here’s the {x} section.', project: 'Opened {x}.', cv: 'Downloading the CV ({x}).' },
     sectionNames: { top: 'top', projects: 'projects', about: 'about', skills: 'skills', experience: 'experience', education: 'education', contact: 'contact' },
-    footer: 'Made with React. The assistant runs on FastAPI and LangGraph.',
+    footer: 'This page counts visits and contact clicks, without cookies.',
   },
   es: {
-    nav: { projects: 'Proyectos', experience: 'Experiencia', contact: 'Contacto', cv: 'CV', themeDark: 'Cambiar a modo oscuro', themeLight: 'Cambiar a modo claro' },
-    role: 'Desarrollador Python e Integración de IA',
-    roleSub: '3 años de trabajo freelance · Remoto desde Paraguay',
-    hero: ['Hago programas que usan inteligencia artificial para cosas de todos los días: aprender un idioma con los videos que te gustan, escuchar un libro que no tiene audiolibro o encontrar una respuesta sin leer un sitio entero.', 'Busco trabajo remoto en desarrollo backend, full-stack o de inteligencia artificial.'],
-    ctaProjects: 'Ver proyectos', ctaContact: 'Contactame',
-    ask: { title: 'Preguntá sobre mi trabajo', sub: 'Este asistente es uno de mis proyectos. Responde con mis documentos y puede moverse por la página por vos.', placeholder: 'Preguntá sobre mi trabajo…', send: 'Preguntar', prompts: [['¿Cómo ayuda GlosSub a aprender idiomas?', false], ['¿Cuál es su stack?', false], ['Quiero ver el proyecto ELF Reader', true]] },
-    projectsTitle: 'Lo que construí', projectsIntro: 'Acá te cuento para qué sirve cada proyecto. Entrá en cualquiera para verlo funcionando y saber cómo lo hice.',
-    otherProjects: 'Otros proyectos',
-    aboutTitle: 'Sobre mí',
-    about: ['Soy de Encarnación, Paraguay, y me dedico al desarrollo de software. Hace 3 años que trabajo freelance en aplicaciones web para pequeñas empresas, desde las pantallas que usa la gente hasta el servidor y la base de datos que hay detrás.', 'En mis proyectos propios trabajo con inteligencia artificial: programas que entienden lo que se habla, traducen, leen en voz alta o responden preguntas. Como la IA se equivoca, le dedico tiempo a lo que la hace confiable: revisar lo que escribe, ponerle límites de gasto y probar todo antes de publicar.', 'También estoy terminando la carrera de Ingeniería en Informática, en etapa de tesis.'],
-    lookingTitle: 'Qué busco',
-    looking: [['Puesto', 'Desarrollo backend, full-stack o de inteligencia artificial'], ['Dónde', 'Remoto. Vivo en UTC−3 y comparto toda la jornada laboral del este de EE. UU.'], ['Idiomas', 'Español (nativo) e inglés (C1)']],
-    skillsTitle: 'Qué sé hacer', expTitle: 'Experiencia', eduTitle: 'Formación',
-    contactTitle: 'Hablemos', contactText: 'Si necesitás a alguien de desarrollo en tu equipo, o te dio curiosidad alguno de los proyectos, escribime por email o LinkedIn. Puede ser en español o en inglés.',
-    readMore: 'Ver el proyecto →', back: '← Todos los proyectos',
+    nav: { projects: 'Proyectos', experience: 'Experiencia', contact: 'Escribime', cv: 'CV', theme: 'Cambiar entre claro y oscuro', menu: 'Principal' },
+    meta: { title: 'Lian Yang, desarrollo en Python, web e IA', description: 'Lian Yang hace aplicaciones web, APIs y herramientas con IA. 3 años de trabajo freelance, disponible para empleos y proyectos remotos desde Paraguay (UTC−3). Español e inglés.' },
+    skip: 'Saltar al contenido', home: 'Lian Yang, inicio',
+    status: 'Disponible para trabajo remoto',
+    headline: 'Hago aplicaciones web, APIs y herramientas con IA, desde la idea hasta publicarlas.',
+    lead: 'Soy Lian Yang y tengo 3 años de trabajo freelance en desarrollo para pequeñas empresas. Hago el servidor en Python, las pantallas en React y conecto modelos de IA donde le ahorran tiempo a la gente.',
+    facts: [['Busco', 'Trabajo remoto en backend, full-stack o IA. También proyectos puntuales.'], ['Vivo en', 'Paraguay (UTC−3), con horario compatible con equipos de América.'], ['Idiomas', 'Español (nativo) e inglés (C1).']],
+    heroCaption: 'GlosSub, mi programa de código abierto para aprender idiomas con videos',
+    email: { write: 'Escribime', copy: 'Copiar dirección', copied: 'Copiada', job: 'Escribir por un empleo', project: 'Escribir por un proyecto',
+      jobSubject: 'Un empleo para Lian Yang', jobBody: 'Hola, Lian:\n\nPuesto:\nEmpresa:\nTipo de contrato:\n\n', projectSubject: 'Un proyecto para Lian Yang', projectBody: 'Hola, Lian:\n\nQué necesito:\nPara cuándo:\n\n' },
+    cvLong: 'Descargar CV (PDF)',
+    projectsTitle: 'Proyectos que podés comprobar', projectsIntro: 'Tres tienen el código público, y uno está funcionando en esta misma página.',
+    shows: 'Qué demuestra', otherProjects: 'Más proyectos',
+    helpTitle: 'Qué puedo hacer por vos', alsoTitle: 'También trabajo con',
+    also: 'pytest, GitHub Actions, Docker, Kubernetes (intermedio), FFmpeg, Unity y C#.',
+    ask: { title: '¿Tenés poco tiempo? Preguntale a mi asistente.', sub: 'Lo hice yo. Responde con mis documentos, muestra sus fuentes y puede moverse por la página por vos.', placeholder: 'Preguntá sobre mi trabajo', send: 'Preguntar', prompts: [['¿Está disponible para trabajar?', false], ['¿Qué experiencia tiene?', false], ['Quiero ver el proyecto ELF Reader', true]] },
+    expTitle: 'Experiencia', before: 'Antes', eduTitle: 'Formación', aboutTitle: 'Sobre mí',
+    about: 'Soy de Encarnación, Paraguay, y estoy terminando Ingeniería en Informática. Como la IA se equivoca, lo que más trabajo es lo que la hace confiable: revisar lo que escribe, limitar lo que puede gastar y probar todo antes de publicar.',
+    contactTitle: 'Contame qué necesitás', contactText: 'Puede ser un puesto en tu equipo, o algo que haya que construir o arreglar. Con un par de líneas alcanza para empezar, en español o en inglés.',
+    contactElsewhere: 'También en',
+    readMore: 'Ver el proyecto', back: 'Todos los proyectos', next: 'Siguiente proyecto',
+    projectContact: '¿Necesitás algo así?',
     features: 'Qué podés hacer', built: 'Qué hice yo', note: 'Para tener en cuenta', screenshots: 'Capturas', scenes: 'Fondos animados', listen: 'Escuchar', tryIt: 'Probalo ahora',
     techTitle: 'Para quien quiera los detalles técnicos', techIntro: 'Cómo funciona por dentro, por qué lo hice así y qué le falta.', madeWith: 'Hecho con', how: 'Cómo funciona', architecture: 'Diagrama', decisions: 'Decisiones', results: 'Resultados', limits: 'Límites y próximos pasos',
-    chat: { title: 'Preguntá sobre mi trabajo', hint: 'Respondo solo con los documentos de los proyectos de Lian y te muestro de dónde sale cada respuesta. También puedo usar esta página por vos.', localMode: 'Modo rápido: búsqueda en tu navegador (el servidor de IA no está listo)', fallbackNote: 'El servidor de IA no está disponible. Respuesta rápida sin IA:', aiMode: 'Asistente con IA', placeholder: 'ej. “modo oscuro” o “¿Cómo funciona GlosSub?”', send: 'Enviar', thinking: 'Pensando…', waking: 'Despertando el servidor de IA… (puede tardar hasta un minuto)', sources: 'Fuentes', commandsLabel: 'Pedile que haga algo', questionsLabel: 'O preguntá', commands: ['Cambiá a modo oscuro', 'Quiero ver el proyecto ELF Reader', 'Llevame a la sección de contacto'], suggestions: ['¿Cómo ayuda GlosSub a aprender idiomas?', '¿Cómo puedo probar GlosSub?', '¿Qué proyecto de LangGraph hizo y cómo funciona?', '¿Cuál es su stack?'], trace: 'Cómo llegó a esta respuesta', sourcesTitle: 'Fragmentos usados', cachedNote: 'preparada de antemano (0 llamadas a la API)', lruNote: 'respuesta guardada (0 llamadas a la API)', tooLong: 'Por favor, escribí preguntas de menos de 300 caracteres.', limitNote: 'Preguntas propias: 8 por día · máx. 300 caracteres', localCmd: 'Lo hizo tu navegador mientras el servidor de IA no está disponible.', localTrace: 'detección de intención en el navegador (sin LLM): el servidor de IA no estaba disponible' },
+    chat: { title: 'Preguntá sobre mi trabajo', hint: 'Respondo con los documentos de Lian y te muestro de dónde sale cada respuesta. También puedo usar esta página por vos.', localMode: 'Modo rápido: búsqueda en tu navegador (el servidor de IA no está listo)', fallbackNote: 'El servidor de IA no está disponible. Respuesta rápida sin IA:', aiMode: 'Asistente con IA', placeholder: 'ej. “modo oscuro” o “¿Cómo funciona GlosSub?”', send: 'Enviar', thinking: 'Pensando…', waking: 'Despertando el servidor de IA… (puede tardar hasta un minuto)', sources: 'Fuentes', commandsLabel: 'Pedile que haga algo', questionsLabel: 'O preguntá', commands: ['Quiero ver el proyecto ELF Reader', 'Cambiá a modo oscuro', 'Llevame a la sección de contacto'], suggestions: ['¿Está disponible para trabajar?', '¿Qué experiencia tiene?', '¿Cuál es su stack?', '¿Qué proyecto de LangGraph hizo y cómo funciona?', '¿Cómo ayuda GlosSub a aprender idiomas?'], trace: 'Cómo llegó a esta respuesta', sourcesTitle: 'Fragmentos usados', cachedNote: 'preparada de antemano (0 llamadas a la API)', lruNote: 'respuesta guardada (0 llamadas a la API)', tooLong: 'Por favor, escribí preguntas de menos de 300 caracteres.', limitNote: 'Preguntas propias: 8 por día · máx. 300 caracteres', localCmd: 'Lo hizo tu navegador mientras el servidor de IA no está disponible.', localTrace: 'detección de intención en el navegador (sin LLM): el servidor de IA no estaba disponible' },
     done: { dark: 'Listo, modo oscuro activado.', light: 'Listo, modo claro activado.', alreadyDark: 'Ya está en modo oscuro.', alreadyLight: 'Ya está en modo claro.', en: 'Done, the page is now in English.', es: 'Listo, la página está en español.', alreadyLang: 'La página ya está en ese idioma.', section: 'Acá está la sección de {x}.', project: 'Abrí {x}.', cv: 'Descargando el CV ({x}).' },
     sectionNames: { top: 'inicio', projects: 'proyectos', about: 'sobre mí', skills: 'habilidades', experience: 'experiencia', education: 'formación', contact: 'contacto' },
-    footer: 'Hecho con React. El asistente corre sobre FastAPI y LangGraph.',
+    footer: 'Esta página cuenta visitas y clics de contacto, sin cookies.',
   },
 }
 
-// [what it means for the person hiring, one plain sentence, the technologies]
+// [what I can do, one plain sentence, the technologies]
 export const skills = {
   en: [
-    ['Put AI inside a product', 'Assistants that answer from real documents, programs that turn speech into text or text into speech, and checks on what the AI writes.', 'LangGraph · LangChain · RAG (FAISS, BM25) · tool calling · structured outputs · Whisper · TTS'],
-    ['Build the server and the data', 'The part nobody sees: the rules of the app, the information it stores and the connections with other services.', 'Python · FastAPI · Pydantic · PostgreSQL · REST'],
-    ['Build web pages and apps', 'Screens that work on a computer and on a phone, like this one.', 'React · JavaScript · Vite · HTML/CSS'],
-    ['Build Android apps', 'Native apps, including AI that runs on the phone itself.', 'Kotlin · Jetpack Compose · on-device inference'],
-    ['Automate and deploy', 'Connect tools so that repetitive work does itself, and keep services running.', 'n8n · Docker · GitHub Actions · Kubernetes (intermediate)'],
-    ['Test and protect', 'Automatic tests that run on every change, and care with passwords, keys and what users type.', 'pytest · CI · secret scanning · input validation'],
-    ['Games and video', 'An online multiplayer game and automatic video editing.', 'Unity · C# · FFmpeg'],
+    ['Web apps and APIs', 'The screens, the server and the database behind them. I can also fix or extend something you already have.', 'Python · FastAPI · PostgreSQL · React · JavaScript'],
+    ['AI inside your product', 'Assistants that answer from your documents and show the source, speech to text, translation, and checks on what the AI writes.', 'LangGraph · LangChain · RAG · tool calling · Whisper · TTS'],
+    ['Automations', 'Connecting the tools you already use, so that nobody has to repeat the same steps by hand.', 'n8n · Python · REST APIs · Docker'],
+    ['Android apps', 'Native apps, including AI that runs on the phone itself, without internet.', 'Kotlin · Jetpack Compose · on-device AI'],
   ],
   es: [
-    ['Sumar IA a un producto', 'Asistentes que responden con documentos reales, programas que pasan voz a texto o texto a voz, y controles sobre lo que escribe la IA.', 'LangGraph · LangChain · RAG (FAISS, BM25) · tool calling · salidas estructuradas · Whisper · TTS'],
-    ['Hacer el servidor y los datos', 'La parte que no se ve: las reglas de la aplicación, la información que guarda y la conexión con otros servicios.', 'Python · FastAPI · Pydantic · PostgreSQL · REST'],
-    ['Hacer páginas y aplicaciones web', 'Pantallas que funcionan en la computadora y en el celular, como esta.', 'React · JavaScript · Vite · HTML/CSS'],
-    ['Hacer apps de Android', 'Apps nativas, incluso con IA que corre en el mismo teléfono.', 'Kotlin · Jetpack Compose · inferencia en el dispositivo'],
-    ['Automatizar y publicar', 'Conectar herramientas para que el trabajo repetitivo se haga solo, y mantener los servicios funcionando.', 'n8n · Docker · GitHub Actions · Kubernetes (intermedio)'],
-    ['Probar y proteger', 'Pruebas automáticas que corren con cada cambio, y cuidado con las contraseñas, las claves y lo que escriben los usuarios.', 'pytest · CI · detección de secretos · validación de entradas'],
-    ['Juegos y video', 'Un juego multijugador en línea y edición de video automática.', 'Unity · C# · FFmpeg'],
+    ['Aplicaciones web y APIs', 'Las pantallas, el servidor y la base de datos que hay detrás. También puedo arreglar o ampliar algo que ya tenés.', 'Python · FastAPI · PostgreSQL · React · JavaScript'],
+    ['IA dentro de tu producto', 'Asistentes que responden con tus documentos y muestran la fuente, voz a texto, traducción y controles sobre lo que escribe la IA.', 'LangGraph · LangChain · RAG · tool calling · Whisper · TTS'],
+    ['Automatizaciones', 'Conecto las herramientas que ya usás, para que nadie tenga que repetir los mismos pasos a mano.', 'n8n · Python · APIs REST · Docker'],
+    ['Apps de Android', 'Apps nativas, incluso con IA que corre en el mismo teléfono, sin internet.', 'Kotlin · Jetpack Compose · IA en el dispositivo'],
   ],
 }
 
 export const projects = [
   {
     slug: 'glossub', name: 'GlosSub', accent: '#5a4bd0',
-    image: { en: 'img/glossub/card-en.webp', es: 'img/glossub/card-es.webp' }, imagePosition: 'center 80%',
+    image: { en: 'img/glossub/card-en.webp', es: 'img/glossub/card-es.webp' }, thumb: { en: 'img/glossub/gloss-en.webp', es: 'img/glossub/gloss-es.webp' }, imagePosition: 'left top',
     imageAlt: {
       en: 'GlosSub playing a scene at a train station. The Japanese subtitle is above its English translation, and each phrase has the same color in both languages',
       es: 'GlosSub reproduciendo una escena en una estación de tren. El subtítulo en japonés está sobre su traducción al español y cada frase tiene el mismo color en los dos idiomas',
@@ -102,6 +111,7 @@ export const projects = [
     en: {
       kind: 'Program for Windows, Mac and Linux · Open source',
       tagline: 'Learn a language with the videos you enjoy. GlosSub adds subtitles in two languages and uses colors to show you which word means what.',
+      shows: 'I can take a product from zero to a public release, with downloads for three systems and automatic tests.',
       summary: 'You give it a video in the language you’re learning. It listens to the dialogue, translates it and plays the video with both versions on screen. If a word catches your eye, you click it and get an explanation.',
       story: ['Watching series is a good way to practice a language, but normal subtitles only tell you what was said. They don’t tell you which word meant what, and the order of the words changes so much between languages that it’s hard to guess.', 'GlosSub shows the original and the translation together, and gives each phrase the same color in both. In the picture, someone at a station tells a passenger where to change trains. The pink phrase, 乗り換えてください, is “please change trains”, and the yellow one, 次の駅で, is “at the next station”. You don’t need to know any grammar to see it.'],
       features: [
@@ -141,6 +151,7 @@ export const projects = [
     es: {
       kind: 'Programa para Windows, Mac y Linux · Código abierto',
       tagline: 'Aprendé un idioma con los videos que te gustan. GlosSub les pone subtítulos en dos idiomas y usa colores para mostrarte qué palabra significa qué.',
+      shows: 'Que puedo llevar un producto de cero a una versión pública, con descargas para tres sistemas y pruebas automáticas.',
       summary: 'Le das un video en el idioma que estás aprendiendo. El programa escucha el diálogo, lo traduce y reproduce el video con las dos versiones en pantalla. Si una palabra te llama la atención, le hacés clic y te la explica.',
       story: ['Mirar series es una buena forma de practicar un idioma, pero los subtítulos comunes solo te dicen qué se dijo. No te dicen qué palabra significaba qué, y el orden cambia tanto de un idioma a otro que cuesta adivinarlo.', 'GlosSub muestra el original y la traducción juntos, y le da a cada frase el mismo color en los dos. En la imagen, alguien de la estación le indica a una pasajera dónde cambiar de tren. La frase rosa, 乗り換えてください, es “cambie de tren”, y la amarilla, 次の駅で, es “en la próxima estación”. Se ve sin saber nada de gramática.'],
       features: [
@@ -186,6 +197,7 @@ export const projects = [
     en: {
       kind: 'Chat on this page · Public code',
       tagline: 'A chat that answers questions about my work, shows you where each answer comes from and can use this page for you.',
+      shows: 'I can put an AI model into a product with sources, spending limits and tests.',
       summary: 'If you have two minutes and a specific question, you don’t need to read the whole site. Ask it. It answers only from my project documents, and when something isn’t there, it tells you.',
       story: ['People who hire have little time and specific questions: have they worked with this, what did they build, can I see it working? Finding out usually means reading page after page. A general chatbot would be faster, but when it doesn’t know something it may make it up.', 'This assistant has my project documents at hand. When you ask, it looks for the parts that talk about your question, writes a short answer with them and shows you which ones it used.'],
       features: [
@@ -208,7 +220,7 @@ export const projects = [
         ],
         results: [
           'Online on this page, with no monthly cost.',
-          '55 automatic tests for the server and 28 for the page. They run on every change, without using the real AI.',
+          '68 automatic tests for the server and 33 for the page. They run on every change, without using the real AI.',
         ],
         limits: [
           'The protections against malicious instructions lower the risk but don’t remove it.',
@@ -220,6 +232,7 @@ export const projects = [
     es: {
       kind: 'Chat en esta página · Código público',
       tagline: 'Un chat que responde preguntas sobre mi trabajo, te muestra de dónde sale cada respuesta y puede usar esta página por vos.',
+      shows: 'Que puedo sumar un modelo de IA a un producto con fuentes, límites de gasto y pruebas.',
       summary: 'Si tenés dos minutos y una pregunta concreta, no hace falta que leas todo el sitio. Preguntale. Responde solo con los documentos de mis proyectos y, cuando algo no está ahí, te lo dice.',
       story: ['Quien contrata tiene poco tiempo y preguntas concretas: ¿trabajó con esto?, ¿qué hizo?, ¿lo puedo ver funcionando? Averiguarlo suele llevar varias páginas de lectura. Un chatbot general sería más rápido, pero cuando no sabe algo puede inventarlo.', 'Este asistente tiene a mano los documentos de mis proyectos. Cuando preguntás, busca las partes que hablan de eso, escribe una respuesta corta con ellas y te muestra cuáles usó.'],
       features: [
@@ -242,7 +255,7 @@ export const projects = [
         ],
         results: [
           'En línea en esta página, sin costo mensual.',
-          '55 pruebas automáticas del servidor y 28 de la página. Corren con cada cambio, sin usar la IA real.',
+          '68 pruebas automáticas del servidor y 33 de la página. Corren con cada cambio, sin usar la IA real.',
         ],
         limits: [
           'Las protecciones contra instrucciones maliciosas bajan el riesgo, pero no lo eliminan.',
@@ -281,6 +294,7 @@ export const projects = [
     en: {
       kind: 'Android app · Personal project',
       tagline: 'An Android app that turns the books on your phone into audiobooks. It reads them aloud, even without internet.',
+      shows: 'I can build a whole native app and run AI on the phone, with no server to pay for.',
       summary: 'Most books don’t have an audiobook. With ELF Reader you open the ones you already have, lock the phone and listen while you do something else.',
       story: ['Most of the books I want to read don’t have an audiobook. There are online services that read text with a good voice, but they need a connection and charge for the time you listen.', 'ELF Reader creates the voice on the phone itself. You can listen to a novel, a class document or a web page you saved, for as long as you like, on a plane or with no signal.'],
       features: [
@@ -307,6 +321,7 @@ export const projects = [
     es: {
       kind: 'App de Android · Proyecto personal',
       tagline: 'Una app de Android que convierte los libros de tu teléfono en audiolibros. Te los lee en voz alta, incluso sin internet.',
+      shows: 'Que puedo hacer una app nativa completa y correr IA en el teléfono, sin un servidor que pagar.',
       summary: 'La mayoría de los libros no tiene audiolibro. Con ELF Reader abrís los que ya tenés, bloqueás el teléfono y escuchás mientras hacés otra cosa.',
       story: ['La mayoría de los libros que quiero leer no tiene audiolibro. Hay servicios en internet que leen texto con buena voz, pero necesitan conexión y cobran por el tiempo que escuchás.', 'ELF Reader crea la voz en el mismo teléfono. Podés escuchar una novela, un apunte de clase o una página web que guardaste, todo el tiempo que quieras, en un avión o sin señal.'],
       features: [
@@ -333,7 +348,8 @@ export const projects = [
   },
   {
     slug: 'codex-stickman-pipeline', minor: true, name: 'Codex Stickman Pipeline', accent: '#7c5cff',
-    image: 'img/stickman-thumb.webp', hero: 'img/stickman-demo.gif',
+    image: 'img/stickman-thumb.webp', video: 'img/stickman-demo.mp4', poster: 'img/stickman-thumb.webp',
+    videoAlt: { en: 'Part of a video made by the tool, explaining how a paper airplane glides', es: 'Parte de un video hecho por la herramienta, que explica cómo planea un avión de papel' },
     imageAlt: { en: 'Frame of a video made by the tool: a stick figure throws a paper airplane under the title Why it glides', es: 'Cuadro de un video hecho por la herramienta: un muñeco de palitos lanza un avión de papel bajo el título Why it glides' },
     heroCaption: { en: 'Part of a video made by the tool: how a paper airplane glides.', es: 'Parte de un video hecho por la herramienta: cómo planea un avión de papel.' },
     tags: ['Python', 'LLM', 'TTS', 'FFmpeg', 'pytest'],
@@ -341,6 +357,7 @@ export const projects = [
     en: {
       kind: 'Command-line tool · Open source',
       tagline: 'You type a topic and get a finished video that explains it, with a script, a voice, drawings and music.',
+      shows: 'I can automate a long process and keep its cost under control.',
       summary: 'It makes the kind of video where stick figures explain an idea. It does the whole job, from the script to the final edit, and never spends more than the limit you set.',
       story: ['Videos where simple drawings explain an idea take hours to make by hand. Someone has to write the script, record the voice, make a new drawing every few seconds, match everything up and edit it. Most of that work is the same every time.', 'With this tool you write one line, for example “how a paper airplane glides”, and one command does the rest. At the end you have the video in high definition (1080p), a cover image and the text to publish it.'],
       features: [
@@ -370,6 +387,7 @@ export const projects = [
     es: {
       kind: 'Herramienta de línea de comandos · Código abierto',
       tagline: 'Escribís un tema y recibís un video terminado que lo explica, con guion, voz, dibujos y música.',
+      shows: 'Que puedo automatizar un proceso largo y mantener su costo bajo control.',
       summary: 'Hace esos videos donde unos muñecos de palitos explican una idea. Se encarga de todo, desde el guion hasta la edición final, y nunca gasta más que el límite que le ponés.',
       story: ['Los videos que explican una idea con dibujos simples llevan horas de trabajo a mano. Hay que escribir el guion, grabar la voz, hacer un dibujo nuevo cada pocos segundos, sincronizar todo y editarlo. Casi todo ese trabajo es igual cada vez.', 'Con esta herramienta escribís una línea, por ejemplo “cómo planea un avión de papel”, y un solo comando hace el resto. Al final tenés el video en alta definición (1080p), una imagen de portada y el texto para publicarlo.'],
       features: [
@@ -408,6 +426,7 @@ export const projects = [
     en: {
       kind: 'Online game for Windows · Personal project',
       tagline: 'An online game where wizards push each other into the lava with spells. The last one standing wins.',
+      shows: 'I can work on a large codebase, with online play in real time.',
       summary: 'Nobody has a health bar. Each hit sends you flying farther than the one before, and the ground falls away as the match goes on. You can play with friends or against the computer.',
       story: ['It’s inspired by Warlock, a map that players made for Warcraft III. There’s no life to lose here. Each spell that hits you makes you more unstable, and the next one throws you farther.', 'Meanwhile the arena breaks up and drops into the lava, so there’s less and less room. Between rounds you spend gold in a shop.'],
       features: [
@@ -430,6 +449,7 @@ export const projects = [
     es: {
       kind: 'Juego en línea para Windows · Proyecto personal',
       tagline: 'Un juego en línea donde los magos se empujan a la lava con hechizos. Gana el último que queda en pie.',
+      shows: 'Que puedo trabajar en un código grande, con juego en línea en tiempo real.',
       summary: 'Nadie tiene barra de vida. Cada golpe te lanza más lejos que el anterior, y el suelo se va cayendo a medida que avanza la partida. Se puede jugar con amigos o contra la computadora.',
       story: ['Está inspirado en Warlock, un mapa que hicieron los jugadores de Warcraft III. Acá no hay vida que perder. Cada hechizo que te pega te deja más inestable, y el siguiente te lanza más lejos.', 'Mientras tanto, la arena se rompe y cae a la lava, así que cada vez hay menos lugar. Entre rondas gastás oro en una tienda.'],
       features: [

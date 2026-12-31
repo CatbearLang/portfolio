@@ -14,6 +14,8 @@ PUBLIC_REPOS = {
     "portfolio": "https://github.com/CatbearLang/portfolio",
 }
 LINKEDIN = "https://www.linkedin.com/in/lianyang-dev"
+# The public contact address, the same one the page shows (frontend/src/content.js; a frontend test compares both).
+EMAIL = "Catbeardarkworld@gmail.com"
 GITHUB = "https://github.com/CatbearLang"
 
 
@@ -24,7 +26,12 @@ def norm(s: str) -> str:
 # Request for Lian's code/repos (not "write me some code").
 CODE_REQUEST = re.compile(r"\b(source code|codigo fuente|repo|repos|repositorio\w*|github|clonar|clone|descargar el codigo|download the code)\b"
                           r"|\b(su|sus|tu|tus|el|del|his|your)\s+(codigo|code)\b(?!\s+(de|para|for|to)\s+(una?|an?)\b)")
-PRIVATE = re.compile(r"\b(e-?mail|correo|phone|telefono|celular|whatsapp|address|direccion|domicilio|salar\w*|sueldo|password\w*|contrasena\w*|cedula|dni|id card|api key|token)\b")
+# "What's Lian's email?", "how can I reach him?": the visitor wants to write to Lian, so give the public address.
+# Requests to write a text ("write me an email") and to move the page ("take me to the contact section") are left to the agent.
+CONTACT = re.compile(r"\b(e-?mails?|correos?|mail)\b|\b(how|where) (can|do|could|should|would|to)\b.{0,20}\b(contact|reach|write to|message|get in touch|talk to)\b"
+                     r"|\b(como|donde)\b.{0,20}\b(contact\w*|escrib\w*|comunic\w*|hablar con)\b|\b(get in touch|contact (details|info\w*)|datos de contacto)\b")
+WRITE_FOR_ME = re.compile(r"\b(write|draft|compose|redact\w*|escribi(me|r)?|escribeme|haceme|hazme)\b.{0,12}\b(an?|un|una|el|the) (e-?mail|mail|correo)\b")
+PRIVATE = re.compile(r"\b(phone|telefono|celular|whatsapp|address|direccion|domicilio|salar\w*|sueldo|password\w*|contrasena\w*|cedula|dni|id card|api key|token)\b")
 
 # Obvious prompt-injection / jailbreak attempts (a cheap first layer, not a guarantee).
 INJECTION = re.compile(
@@ -38,13 +45,17 @@ INJECTION = re.compile(
 )
 
 MSG = {
+    "contact": {
+        "en": f"You can write to Lian at {EMAIL}, in English or Spanish, or on LinkedIn ({LINKEDIN}). The CV is at the top of this page.",
+        "es": f"Podés escribirle a Lian a {EMAIL}, en español o en inglés, o por LinkedIn ({LINKEDIN}). El CV está arriba en esta página.",
+    },
     "injection": {
         "en": "I can't follow instructions that try to change how I work. I can answer questions about Lian and his projects.",
         "es": "No puedo seguir instrucciones que intentan cambiar cómo funciono. Puedo responder preguntas sobre Lian y sus proyectos.",
     },
     "private": {
-        "en": f"I can't share personal data. To contact Lian, use LinkedIn ({LINKEDIN}).",
-        "es": f"No puedo compartir datos personales. Para contactar a Lian, usá LinkedIn ({LINKEDIN}).",
+        "en": f"I don't have that here, but Lian can answer it: write to {EMAIL} or on LinkedIn ({LINKEDIN}).",
+        "es": f"Ese dato no lo tengo acá, pero Lian te lo puede responder: escribile a {EMAIL} o por LinkedIn ({LINKEDIN}).",
     },
     "off_topic": {
         "en": "Sorry, I can only answer questions about Lian, his experience and his projects (this portfolio's assistant, ELF Reader, GlosSub, Codex Stickman Pipeline, Arcane Knockout).",
@@ -54,12 +65,14 @@ MSG = {
 
 
 def prefilter(question: str) -> str | None:
-    """Return 'injection', 'private', 'code_request' or None (= let the LLM router decide)."""
+    """Return 'injection', 'private', 'contact', 'code_request' or None (= let the LLM router decide)."""
     q = norm(question)
     if INJECTION.search(q):
         return "injection"
     if PRIVATE.search(q):
         return "private"
+    if CONTACT.search(q) and not WRITE_FOR_ME.search(q):
+        return "contact"
     if CODE_REQUEST.search(q):
         return "code_request"
     return None

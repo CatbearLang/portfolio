@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { localAnswer } from './localAssistant.js'
 import { parseCommands } from './intents.js'
 import { runActions } from './pageActions.js'
 import suggested from './suggested.json'
@@ -24,9 +23,10 @@ const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
 // Plain text -> clickable links (+ **bold**), no HTML injection.
 function Rich({ text }) {
-  const parts = String(text).split(/(https?:\/\/[^\s)\]]+|\*\*[^*]+\*\*)/g)
+  const parts = String(text).split(/(https?:\/\/[^\s)\]]+|[\w.+-]+@[\w-]+\.[a-z]+|\*\*[^*]+\*\*)/gi)
   return parts.map((p, i) => /^https?:\/\//.test(p)
     ? <a key={i} href={p.replace(/[.,;:]+$/, '')} target="_blank" rel="noopener noreferrer">{p}</a>
+    : /^[\w.+-]+@[\w-]+\.[a-z]+$/i.test(p) ? <a key={i} href={`mailto:${p}`}>{p}</a>
     : /^\*\*[^*]+\*\*$/.test(p) ? <b key={i}>{p.slice(2, -2)}</b> : p)
 }
 
@@ -86,11 +86,12 @@ export default function ChatWidget({ lang, t: tAll, open, setOpen, seed }) {
     setMsgs(m => [...m, { role: 'user', text: question }]); setBusy(true)
     const commands = parseCommands(question, lang)
     const localCmd = () => perform(commands, { local: true, cmd: true, trace: [{ node: 'browser', detail: t.localTrace }] })
-    const local = () => { const d = localAnswer(question, lang); setMsgs(m => [...m, { role: 'bot', text: d.answer, sources: d.sources, local: Boolean(API) }]) }
+    const local = async () => { const { localAnswer } = await import('./localAssistant.js'); const d = localAnswer(question, lang); // its documents load only when needed
+      setMsgs(m => [...m, { role: 'bot', text: d.answer, sources: d.sources, local: Boolean(API) }]) }
     try {
       // Server not ready (asleep, waking up or unreachable): obvious page commands run right away in the browser.
       if (commands.length && status !== 'online') { await localCmd(); return }
-      if (!API) { await new Promise(r => setTimeout(r, 250)); local(); return }
+      if (!API) { await new Promise(r => setTimeout(r, 250)); await local(); return }
       // Conversation memory: last 6 AI turns (fallback answers are not sent back).
       const history = msgs.filter(m => !m.local && !m.limited).slice(-6).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', text: m.text.slice(0, 1500) }))
       const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), status === 'online' ? 60000 : 90000)
@@ -100,7 +101,7 @@ export default function ChatWidget({ lang, t: tAll, open, setOpen, seed }) {
         if (!r.ok) throw new Error()
         d = await r.json()
         setStatus('online')
-      } catch { setStatus('local'); if (commands.length) await localCmd(); else local(); return } finally { clearTimeout(timer) }
+      } catch { setStatus('local'); if (commands.length) await localCmd(); else await local(); return } finally { clearTimeout(timer) }
       if (d.actions?.length) { await perform(d.actions, { trace: d.trace, cached: d.cached, fallbackText: d.answer }); return }
       // Out of free quota, or the model answered without a page tool: the in-browser matcher still handles commands.
       if (commands.length && (d.limited || !d.sources?.length)) { await localCmd(); return }

@@ -170,3 +170,32 @@ def test_suggested_answers_cite_real_passages():
         assert cited and cited == {s["id"] for s in r["sources"]}, item["question"]
         for s in r["sources"]:
             assert any(s["source"] == src and s["title"] == title and text.startswith(s["snippet"]) for src, title, text in chunks), s["title"]
+
+
+@pytest.mark.parametrize("q", ["What is his email? I want to offer him an interview", "How can I contact Lian?", "cual es su correo?",
+                               "¿Cómo le escribo a Lian?", "how do I get in touch", "contact info please"])
+def test_whoever_wants_to_write_to_lian_gets_the_address_without_an_llm_call(q):
+    from app.guard import EMAIL
+    class NoLLM(FakeLLM):
+        def with_tools(self, tools):
+            raise AssertionError("no LLM call expected")
+    assert prefilter(q) == "contact"
+    out = build_graph(KnowledgeBase.from_dir(KDIR, HashEmbedder()), NoLLM()).invoke({"question": q, "lang": "es"})
+    assert EMAIL in out["answer"] and out["route"] == "guarded"
+
+
+@pytest.mark.parametrize("q", ["Take me to the contact section", "Llevame a la sección de contacto", "write me an email to my boss",
+                               "redactame un correo para mi jefe", "How does GlosSub work?", "Is Lian available for work?"])
+def test_other_requests_are_not_taken_for_contact(q):
+    assert prefilter(q) is None
+
+
+def test_visit_counter_logs_no_visitor_data(caplog):
+    import logging
+    import app.main as m
+    c = TestClient(m.app)
+    with caplog.at_level(logging.INFO, logger="portfolio"):
+        assert c.post("/api/visit", json={"event": "copy_email", "page": "glossub", "lang": "es", "ref": "linkedin.com"}).status_code == 204
+    assert [r.getMessage() for r in caplog.records if r.name == "portfolio"] == ["visit event=copy_email page=glossub lang=es ref=linkedin.com"]
+    for bad in ({"event": "other"}, {"event": "view", "ref": "https://x.com/?token=1"}, {"event": "view", "page": "a b"}):
+        assert c.post("/api/visit", json=bad).status_code == 422

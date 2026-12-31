@@ -1,4 +1,4 @@
-"""FastAPI entrypoint: POST /api/chat, GET /api/health."""
+"""FastAPI entrypoint: POST /api/chat, POST /api/visit, GET /api/health."""
 from __future__ import annotations
 
 import logging
@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from .config import BASE, Settings
 from .graph import build_graph
 from .kb import KnowledgeBase, make_embedder
-from .limits import MSG as LIMIT_MSG, AnswerCache, Quotas, cache_key, client_ip
+from .limits import MSG as LIMIT_MSG, AnswerCache, DailyCap, Quotas, cache_key, client_ip
 from .llm import make_llm
 
 MAX_Q = 300          # visible limit for questions
@@ -24,6 +24,16 @@ MAX_TURN_CHARS = 500  # each history turn truncated
 settings = Settings()
 log = logging.getLogger("portfolio")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+class _QuietAccessLog(logging.Filter):
+    """Keep the keep-awake pings and the visit counter out of the access log: they are noise there, and it stores IPs."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return not any(p in record.getMessage() for p in ("/api/health", "/api/visit"))
+
+
+logging.getLogger("uvicorn.access").addFilter(_QuietAccessLog())
 
 
 @asynccontextmanager
@@ -40,6 +50,7 @@ app = FastAPI(title="Lian Yang portfolio assistant", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["*"])
 quotas = Quotas(per_ip_day=int(os.getenv("IP_DAILY", "8")), burst=int(os.getenv("IP_BURST", "3")),
                 global_day=int(os.getenv("GLOBAL_DAILY", "40")))
+visit_cap = DailyCap(int(os.getenv("VISITS_DAILY", "2000")))  # keeps a script from flooding the log
 cache = AnswerCache(BASE / "data" / "suggested.json")
 
 
@@ -52,6 +63,14 @@ class ChatIn(BaseModel):
     question: str = Field(min_length=2, max_length=2000)  # >MAX_Q gets a polite message, not a 422
     lang: str = Field(default="en", pattern="^(en|es)$")
     history: list[Turn] = Field(default_factory=list, max_length=40)
+
+
+class Visit(BaseModel):
+    """An anonymous count: which page, in which language, from which site, and whether a contact link was used."""
+    event: Literal["view", "email", "copy_email", "linkedin", "github", "cv"]
+    page: str = Field(default="home", pattern=r"^[a-z0-9-]{1,40}$")
+    lang: Literal["en", "es"] = "en"
+    ref: str = Field(default="", pattern=r"^[a-z0-9.-]{0,80}$")  # host only, never the full address
 
 
 class Source(BaseModel):
@@ -111,6 +130,13 @@ def notice(kind: str, lang: str, node: str, **fmt) -> ChatOut:
 def health():
     return {"ok": True, "provider": settings.llm_provider, "graph": "prefilter>generate_query_or_respond>(tools>grade_documents(>rewrite_question)>answer>check | ui_action)", "embeddings": STATE.get("embedder", "not loaded"),
             "memory": True, "max_question": MAX_Q, "suggested": len(cache.suggested)}
+
+
+@app.post("/api/visit", status_code=204, response_model=None)
+def visit(body: Visit) -> None:
+    # No cookie, no IP, no identifier: one line in the server log, to know whether anyone opens the page.
+    if visit_cap.take():
+        log.info("visit event=%s page=%s lang=%s ref=%s", body.event, body.page, body.lang, body.ref or "-")
 
 
 @app.post("/api/chat", response_model=ChatOut)

@@ -8,12 +8,12 @@ from collections import OrderedDict, defaultdict, deque
 from datetime import date
 from pathlib import Path
 
-from .guard import norm
+from .guard import EMAIL, norm
 
 MSG = {
     "too_long": {"en": "Please keep questions under {n} characters.", "es": "Por favor, escribí preguntas de menos de {n} caracteres."},
-    "ip_quota": {"en": "Demo quota reached: {n} free questions per day. The suggested questions still work, or reach Lian on LinkedIn (https://www.linkedin.com/in/lianyang-dev).",
-                 "es": "Se alcanzó la cuota de demostración: {n} preguntas libres por día. Las preguntas sugeridas siguen funcionando, o escribile a Lian por LinkedIn (https://www.linkedin.com/in/lianyang-dev)."},
+    "ip_quota": {"en": f"Demo quota reached: {{n}} free questions per day. The suggested questions still work, or write to Lian at {EMAIL}.",
+                 "es": f"Se alcanzó la cuota de demostración: {{n}} preguntas libres por día. Las preguntas sugeridas siguen funcionando, o escribile a Lian a {EMAIL}."},
     "burst": {"en": "Too many questions in a row. Please wait a minute and try again.", "es": "Demasiadas preguntas seguidas. Esperá un minuto y probá de nuevo."},
     "global": {"en": "The demo's daily AI budget is used up. The suggested questions still work; please try again tomorrow.",
                "es": "Se agotó el presupuesto diario de IA de la demo. Las preguntas sugeridas siguen funcionando; probá de nuevo mañana."},
@@ -66,6 +66,20 @@ class Quotas:
             self._ip_day[ip] += 1
             self._global += 1
             return None
+
+
+class DailyCap:
+    """A plain counter that resets each day."""
+
+    def __init__(self, limit: int):
+        self.limit, self._day, self._n, self._lock = limit, date.today(), 0, threading.Lock()
+
+    def take(self) -> bool:
+        with self._lock:
+            if date.today() != self._day:
+                self._day, self._n = date.today(), 0
+            self._n += 1
+            return self._n <= self.limit
 
 
 def cache_key(question: str, lang: str) -> str:

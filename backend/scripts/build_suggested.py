@@ -12,10 +12,14 @@ from pathlib import Path
 from app.main import run_graph
 
 QUESTIONS = [
+    ("es", "¿Está disponible para trabajar?"),
+    ("es", "¿Qué experiencia tiene?"),
     ("es", "¿Qué proyecto de LangGraph hizo y cómo funciona?"),
     ("es", "¿Cuál es su stack?"),
     ("es", "¿Cómo ayuda GlosSub a aprender idiomas?"),
     ("es", "¿Cómo puedo probar GlosSub?"),
+    ("en", "Is Lian available for work?"),
+    ("en", "What experience does Lian have?"),
     ("en", "What LangGraph project did he build and how does it work?"),
     ("en", "What is his tech stack?"),
     ("en", "How does GlosSub help you learn languages?"),
