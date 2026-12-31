@@ -113,6 +113,9 @@ def test_answers_only_carry_addresses_from_the_documents():
     assert only_known_links(ok, src) == ok
     bad = only_known_links("Go to https://evil.example/login, or https://github.com/CatbearLang/GlosSub/../../x or write to boss@evil.example.", src)
     assert "evil" not in bad and "../" not in bad
+    marked = "At `https://github.com/CatbearLang/GlosSub` or **https://github.com/CatbearLang/GlosSub**."
+    assert only_known_links(marked, src) == marked
+    assert "evil" not in only_known_links("`https://evil.example/x`", src)
 
 
 def test_instructions_hidden_in_the_conversation_are_dropped():

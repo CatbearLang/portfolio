@@ -3,6 +3,7 @@ import { parseCommands } from './intents.js'
 import { runActions } from './pageActions.js'
 import suggested from './suggested.json'
 import MessageDraft from './MessageDraft.jsx'
+import { parts } from './richText.js'
 
 const MAX_Q = 300
 const keyOf = (q, l) => `${l}:${q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean).join(' ')}`
@@ -24,11 +25,10 @@ const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
 // Plain text -> clickable links (+ **bold**), no HTML injection.
 function Rich({ text }) {
-  const parts = String(text).split(/(https?:\/\/[^\s)\]]+|[\w.+-]+@[\w-]+\.[a-z]+|\*\*[^*]+\*\*)/gi)
-  return parts.map((p, i) => /^https?:\/\//.test(p)
+  return parts(text).map((p, i) => /^https?:\/\//.test(p)
     ? <a key={i} href={p.replace(/[.,;:]+$/, '')} target="_blank" rel="noopener noreferrer">{p}</a>
     : /^[\w.+-]+@[\w-]+\.[a-z]+$/i.test(p) ? <a key={i} href={`mailto:${p}`}>{p}</a>
-    : /^\*\*[^*]+\*\*$/.test(p) ? <b key={i}>{p.slice(2, -2)}</b> : p)
+    : /^\*\*[^*]+\*\*$/.test(p) ? <b key={i}>{p.slice(2, -2)}</b> : p.replace(/`/g, ''))
 }
 
 const narrow = () => window.matchMedia?.('(max-width: 760px)').matches

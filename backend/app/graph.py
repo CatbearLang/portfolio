@@ -157,7 +157,8 @@ def clean(text: str, limit: int = 1500) -> str:
     return _TAG.sub(" ", text or "")[:limit]
 
 
-_URL = re.compile(r"https?://[^\s)\]>\"']+", re.I)
+# The chat (Rich in ChatWidget.jsx) must stop an address at the same characters, or it could link more than was checked.
+_URL = re.compile(r"https?://[^\s)\]>\"'`*]+", re.I)
 _MAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 
