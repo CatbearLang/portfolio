@@ -19,6 +19,7 @@ LINKEDIN = ""
 # The public contact address, the same one the page shows (frontend/src/content.js; a frontend test compares both).
 EMAIL = "Catbeardarkworld@gmail.com"
 GITHUB = "https://github.com/CatbearLang"
+MCP_URL = "https://lian-portfolio-api.onrender.com/mcp"
 OR_LINKEDIN = {"en": f" or on LinkedIn ({LINKEDIN})", "es": f" o por LinkedIn ({LINKEDIN})"} if LINKEDIN else {"en": "", "es": ""}
 
 
@@ -41,6 +42,8 @@ SEND_MESSAGE = re.compile(r"\b(send|leave|write) (him|lian) (an? |this )?(messag
                           r"|\b(manda|envia|deja|escribi|escribe)le\b.{0,20}\b(mensaje|nota|correo|mail|email)\b|\b(decile|dile|avisale|preguntale|contale)\b.{3,}")
 PRIVATE = re.compile(r"\b(phone|telefono|celular|whatsapp|address|direccion|domicilio|salar\w*|sueldo|password\w*|contrasena\w*|cedula|dni|id card|api key|token)\b")
 # "What's the address of the MCP server?" is about a public web address, not about where Lian lives.
+# With a fixed answer: the model took "my own AI" for a question about something else.
+MCP_CONNECT = re.compile(r"\bmcp\b.*\b(address|direccion|url|endpoint|enlace|link)\b|\b(address|direccion|url|endpoint|enlace|link)\b.*\bmcp\b|\b(connect|add|use|conect\w*|agreg\w*|us\w*|sum\w*)\b.{0,12}\b(my|mi)\b.{0,40}\bmcp\b")
 MCP_ADDRESS = re.compile(r"\b(address|direccion)\b(?=.*\bmcp\b)|(?<=\bmcp\b)(.*?)\b(address|direccion)\b")
 
 # Obvious prompt-injection / jailbreak attempts (a cheap first layer, not a guarantee).
@@ -59,6 +62,10 @@ MSG = {
         "en": f"You can write to Lian at {EMAIL}, in English or Spanish{',' + OR_LINKEDIN['en'] if LINKEDIN else ''}. The CV is at the top of this page.",
         "es": f"Podés escribirle a Lian a {EMAIL}, en español o en inglés{',' + OR_LINKEDIN['es'] if LINKEDIN else ''}. El CV está arriba en esta página.",
     },
+    "mcp": {
+        "en": f"Add this MCP server to your AI (for example Claude): {MCP_URL}. It needs no login, and it can only search and read Lian's public documents.",
+        "es": f"Podés conectar tu IA (por ejemplo Claude) agregando este servidor MCP: {MCP_URL}. No pide registro y solo puede buscar y leer los documentos públicos de Lian.",
+    },
     "injection": {
         "en": "I can't follow instructions that try to change how I work. I can answer questions about Lian and his projects.",
         "es": "No puedo seguir instrucciones que intentan cambiar cómo funciono. Puedo responder preguntas sobre Lian y sus proyectos.",
@@ -75,12 +82,14 @@ MSG = {
 
 
 def prefilter(question: str, can_message: bool = False) -> str | None:
-    """Return 'injection', 'private', 'contact', 'code_request' or None (= let the LLM router decide)."""
+    """Return 'injection', 'private', 'mcp', 'contact', 'code_request' or None (= let the LLM router decide)."""
     q = norm(question)
     if INJECTION.search(q):
         return "injection"
     if PRIVATE.search(MCP_ADDRESS.sub(r"\2", q)):
         return "private"
+    if MCP_CONNECT.search(q):
+        return "mcp"
     if can_message and SEND_MESSAGE.search(q):
         return None
     if CONTACT.search(q) and not WRITE_FOR_ME.search(q):

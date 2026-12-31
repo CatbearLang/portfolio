@@ -67,6 +67,8 @@ const CONTACT = /\b(e-?mails?|correos?|mail)\b|\b(how|where) (can|do|could|shoul
 const WRITE_FOR_ME = /\b(write|draft|compose|redact\w*|escribi(me|r)?|escribeme|haceme|hazme)\b.{0,12}\b(an?|un|una|el|the) (e-?mail|mail|correo)\b/
 const PRIVATE = /\b(phone|telefono|celular|whatsapp|address|direccion|domicilio|salar\w*|sueldo|password\w*|contrasena\w*|cedula|dni|id card|api key|token)\b/
 // The address of the MCP server is public; Lian's home address isn't.
+const MCP_CONNECT = /\bmcp\b.*\b(address|direccion|url|endpoint|enlace|link)\b|\b(address|direccion|url|endpoint|enlace|link)\b.*\bmcp\b|\b(connect|add|use|conect\w*|agreg\w*|us\w*|sum\w*)\b.{0,12}\b(my|mi)\b.{0,40}\bmcp\b/
+const MCP_URL = 'https://lian-portfolio-api.onrender.com/mcp'
 const MCP_ADDRESS = /\b(address|direccion)\b(?=.*\bmcp\b)|(?<=\bmcp\b)(.*?)\b(address|direccion)\b/g
 const PROFILE = /\b(lian|mcp|elf|reader|lector|glossub|stickman|codex|arcane|knockout|portfolio|project\w*|proyecto\w*|stack|skill\w*|habilidad\w*|tecnolog\w*|experien\w*|educa\w*|formacion|estudi\w*|universidad|university|tesis|thesis|work\w*|trabaj\w*|remot\w*|disponib\w*|availab\w*|contact\w*|linkedin|cv|resume|curriculum|ingles|english|idioma\w*|language\w*|serie\w*|subtit\w*|whisper|llm|rag|langgraph|react|python|fastapi|unity|game|juego|rust|assistant|asistente|chatbot|hire|contratar|freelance|role\w*|rol)\b/
 const PORTFOLIO_REPO = `${GITHUB}/portfolio`, STICKMAN_REPO = `${GITHUB}/codex-stickman-pipeline`
@@ -74,6 +76,7 @@ const MSG = {
   code_request: { en: `You can see the code of GlosSub (${GLOSSUB_REPO}), Codex Stickman Pipeline (${STICKMAN_REPO}) and this portfolio with its assistant (${PORTFOLIO_REPO}). The code of ELF Reader and Arcane Knockout is not public, but I can explain how they work.`, es: `Podés ver el código de GlosSub (${GLOSSUB_REPO}), Codex Stickman Pipeline (${STICKMAN_REPO}) y este portfolio con su asistente (${PORTFOLIO_REPO}). El código de ELF Reader y Arcane Knockout no es público, pero puedo explicarte cómo funcionan.` },
   private: { en: `I don't have that here, but Lian can answer it: write to ${EMAIL}${LINKEDIN && ` or on LinkedIn (${LINKEDIN})`}.`, es: `Ese dato no lo tengo acá, pero Lian te lo puede responder: escribile a ${EMAIL}${LINKEDIN && ` o por LinkedIn (${LINKEDIN})`}.` },
   contact: CONTACT_MSG,
+  mcp: { en: `Add this MCP server to your AI (for example Claude): ${MCP_URL}. It needs no login, and it can only search and read Lian's public documents.`, es: `Podés conectar tu IA (por ejemplo Claude) agregando este servidor MCP: ${MCP_URL}. No pide registro y solo puede buscar y leer los documentos públicos de Lian.` },
   off_topic: { en: 'Sorry, I can only answer questions about Lian, his experience and his projects.', es: 'Perdón, solo puedo responder sobre Lian, su experiencia y sus proyectos.' },
 }
 const TRYING = /\b(try|probar|prueb\w*|download|descarg\w*|bajar|install|instalar)\b/
@@ -81,6 +84,7 @@ const TRYING = /\b(try|probar|prueb\w*|download|descarg\w*|bajar|install|instala
 export function classify(question) {
   const q = norm(question)
   if (PRIVATE.test(q.replace(MCP_ADDRESS, '$2'))) return 'private'
+  if (MCP_CONNECT.test(q)) return 'mcp'
   if (CONTACT.test(q) && !WRITE_FOR_ME.test(q)) return 'contact'
   if (CODE_REQUEST.test(q)) return 'code_request'
   return PROFILE.test(q) ? 'on_topic' : 'off_topic'

@@ -222,7 +222,7 @@ export const projects = [
         ],
         results: [
           'Online on this page, with no monthly cost.',
-          '155 automatic tests for the server and 39 for the page. They run on every change, without using the real AI.',
+          '157 automatic tests for the server and 39 for the page. They run on every change, without using the real AI.',
         ],
         limits: [
           'The protections against malicious instructions lower the risk but don’t remove it.',
@@ -260,7 +260,7 @@ export const projects = [
         ],
         results: [
           'En línea en esta página, sin costo mensual.',
-          '155 pruebas automáticas del servidor y 39 de la página. Corren con cada cambio, sin usar la IA real.',
+          '157 pruebas automáticas del servidor y 39 de la página. Corren con cada cambio, sin usar la IA real.',
         ],
         limits: [
           'Las protecciones contra instrucciones maliciosas bajan el riesgo, pero no lo eliminan.',

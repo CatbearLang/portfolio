@@ -58,6 +58,9 @@ test('the address and the profiles appear only in the contact section, at the en
 })
 
 test('the address of the MCP server is public, personal data is not', () => {
-  for (const q of ['What is the address? I want to use MCP', '¿Cuál es la dirección del servidor MCP?']) assert.equal(classify(q), 'on_topic', q)
+  for (const q of ['What is the address? I want to use MCP', '¿Cuál es la dirección del servidor MCP?']) {
+    assert.equal(classify(q), 'mcp', q)
+    assert.ok(read('backend/app/guard.py').includes(localAnswer(q).answer.match(/https:\S+\/mcp/)[0]))
+  }
   for (const q of ['What is his address?', 'MCP address and his phone number']) assert.equal(classify(q), 'private', q)
 })

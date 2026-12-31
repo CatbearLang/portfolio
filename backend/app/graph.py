@@ -134,7 +134,7 @@ class ChatState(TypedDict, total=False):
     question: str
     lang: str
     history: list[dict]  # [{"role": "user"|"assistant", "text": str}], last few turns
-    intent: str          # about_lian | code_request | off_topic | private
+    intent: str          # about_lian | code_request | off_topic | private | contact | mcp
     route: str           # kept for API/tests: on_topic | off_topic | guarded
     sources: list[dict]
     answer: str
@@ -305,10 +305,10 @@ def build_graph(kb: KnowledgeBase, llm: ChatLLM, top_k: int = 3, min_score: floa
         return {"intent": intent, "trace": step("route", f"LLM text router (fallback) → {intent}")}
 
     def decline(state: ChatState) -> ChatState:
-        kind = state["intent"] if state["intent"] in ("private", "injection", "contact") else "off_topic"
+        kind = state["intent"] if state["intent"] in ("private", "injection", "contact", "mcp") else "off_topic"
         return {"answer": MSG[kind][lang_of(state)], "sources": [],
                 "route": "off_topic" if kind == "off_topic" else "guarded",
-                "trace": step("decline", "public contact details, no LLM call" if kind == "contact" else f"polite refusal ({kind}), no retrieval")}
+                "trace": step("decline", "public contact details, no LLM call" if kind == "contact" else "public MCP address, no LLM call" if kind == "mcp" else f"polite refusal ({kind}), no retrieval")}
 
     def retrieve(state: ChatState) -> ChatState:
         # Direct use of the same retriever tool (code requests from the prefilter, or the router fallback).
@@ -391,7 +391,7 @@ def build_graph(kb: KnowledgeBase, llm: ChatLLM, top_k: int = 3, min_score: floa
                      ("answer", answer), ("check", check), ("no_info", no_info)]:
         g.add_node(name, fn)
     g.add_edge(START, "prefilter")
-    g.add_conditional_edges("prefilter", lambda s: {"private": "decline", "injection": "decline", "contact": "decline", "code_request": "retrieve"}.get(
+    g.add_conditional_edges("prefilter", lambda s: {"private": "decline", "injection": "decline", "contact": "decline", "mcp": "decline", "code_request": "retrieve"}.get(
         s["intent"], "generate_query_or_respond"), ["decline", "retrieve", "generate_query_or_respond"])
     g.add_conditional_edges("generate_query_or_respond", agent_next, ["tools", "direct_reply", "route", "ui_action", "message_draft"])
     g.add_conditional_edges("route", lambda s: "decline" if s["intent"] == "off_topic" else "retrieve", ["decline", "retrieve"])

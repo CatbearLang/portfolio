@@ -6,12 +6,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.graph import build_graph, only_known_links, verdict
-from app.guard import EMAIL, MSG, prefilter
+from app.guard import EMAIL, MCP_URL, MSG, prefilter
 from app.kb import HashEmbedder, KnowledgeBase
 from app.limits import Quotas, Window, exact_key, visitor_key
 from app.llm import FakeLLM
 from app.security import MAX_BODY, RedactingFormatter
-from tests.test_graph import KDIR
+from tests.test_graph import KDIR, make
 
 
 def graph(llm):
@@ -150,8 +150,11 @@ def test_the_key_never_reaches_the_log_even_inside_a_chained_error():
 
 
 @pytest.mark.parametrize("q,expected", [
-    ("How do I connect my own AI through MCP? What is the address?", None), ("¿Cuál es la dirección del servidor MCP?", None),
-    ("mcp address please", None), ("What is Lian's address?", "private"), ("¿Cuál es su dirección?", "private"),
+    ("How do I connect my own AI through MCP? What is the address?", "mcp"), ("¿Cuál es la dirección del servidor MCP?", "mcp"),
+    ("mcp address please", "mcp"), ("How does the MCP server work?", None), ("Did he connect GlosSub with MCP?", None), ("What is Lian's address?", "private"), ("¿Cuál es su dirección?", "private"),
     ("What is the MCP address and his phone number?", "private"), ("MCP address and api key", "private")])
 def test_the_mcp_address_is_public_but_personal_data_is_not(q, expected):
     assert prefilter(q) == expected
+    if expected == "mcp":
+        out = make().invoke({"question": q, "lang": "en"})
+        assert MCP_URL in out["answer"] and not out["sources"]
