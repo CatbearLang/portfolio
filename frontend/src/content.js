@@ -13,7 +13,7 @@ export const GLOSSUB_REPO = 'https://github.com/CatbearLang/GlosSub'
 
 export const ui = {
   en: {
-    nav: { projects: 'Projects', experience: 'Experience', contact: 'Email me', cv: 'CV', theme: 'Switch between light and dark', menu: 'Main' },
+    nav: { projects: 'Projects', experience: 'Experience', contact: 'Contact', cv: 'CV', theme: 'Switch between light and dark', menu: 'Main' },
     meta: { title: 'Lian Yang, Python, web and AI developer', description: 'Lian Yang builds web apps, APIs and AI tools. 3 years of freelance work, available for remote jobs and projects from Paraguay (UTC−3). English and Spanish.' },
     skip: 'Skip to content', home: 'Lian Yang, home',
     status: 'Available for remote work',
@@ -21,9 +21,9 @@ export const ui = {
     lead: 'I’m Lian Yang, a developer with 3 years of freelance work for small businesses. I write the server in Python, the screens in React, and connect AI models where they save people time.',
     facts: [['Looking for', 'A remote job in backend, full-stack or AI. One-off projects too.'], ['Based in', 'Paraguay (UTC−3), with hours that fit teams in the Americas.'], ['Languages', 'Spanish (native) and English (C1).']],
     heroCaption: 'GlosSub, my open-source program to learn languages with videos',
-    email: { write: 'Email me', copy: 'Copy address', copied: 'Copied', job: 'Write about a job', project: 'Write about a project',
+    email: { copy: 'Copy address', copied: 'Copied', job: 'Write about a job', project: 'Write about a project',
       jobSubject: 'A job for Lian Yang', jobBody: 'Hi Lian,\n\nRole:\nCompany:\nType of contract:\n\n', projectSubject: 'A project for Lian Yang', projectBody: 'Hi Lian,\n\nWhat I need:\nWhen I need it:\n\n' },
-    cvLong: 'Download CV (PDF)',
+    ctaProjects: 'See projects', ctaContact: 'Contact me', cvLong: 'Download CV (PDF)',
     projectsTitle: 'Projects you can check for yourself', projectsIntro: 'Three of them have public code, and one is running on this page.',
     shows: 'What it shows', otherProjects: 'More projects',
     helpTitle: 'What I can do for you', alsoTitle: 'I also work with',
@@ -34,7 +34,6 @@ export const ui = {
     contactTitle: 'Tell me what you need', contactText: 'You may be hiring, or need something built or fixed. A couple of lines are enough to start, in English or Spanish.',
     contactElsewhere: 'Also on',
     readMore: 'See the project', back: 'All projects', next: 'Next project',
-    projectContact: 'Need something like this?',
     features: 'What you can do with it', built: 'What I did', note: 'Good to know', screenshots: 'Screenshots', scenes: 'Animated backgrounds', listen: 'Listen', tryIt: 'Try it now',
     techTitle: 'For technical readers', techIntro: 'How it works inside, why I built it this way and what it can’t do yet.', madeWith: 'Made with', how: 'How it works', architecture: 'Diagram', decisions: 'Decisions', results: 'Results', limits: 'Limits and next steps',
     chat: { title: 'Ask about my work', hint: 'I answer from Lian’s documents and show you where each answer comes from. I can also use this page for you.', localMode: 'Quick mode: search in your browser (the AI server isn’t ready)', fallbackNote: 'The AI server isn’t available. Quick answer without AI:', aiMode: 'AI assistant', placeholder: 'e.g. “dark mode” or “How does GlosSub work?”', send: 'Send', thinking: 'Thinking…', waking: 'Waking up the AI server… (can take up to a minute)', sources: 'Sources', commandsLabel: 'Tell it what to do', questionsLabel: 'Or ask', commands: ['Show me the ELF Reader project', 'Switch to dark mode', 'Take me to the contact section'], suggestions: ['Is Lian available for work?', 'What experience does Lian have?', 'What is his tech stack?', 'What LangGraph project did he build and how does it work?', 'How does GlosSub help you learn languages?'], trace: 'How it got this answer', sourcesTitle: 'Passages used', cachedNote: 'prepared in advance (0 API calls)', lruNote: 'saved answer (0 API calls)', tooLong: 'Please keep questions under 300 characters.', limitNote: 'Your own questions: 8 per day · max 300 characters', localCmd: 'Done in your browser while the AI server isn’t available.', localTrace: 'in-browser intent matching (no LLM): the AI server was not available' },
@@ -43,7 +42,7 @@ export const ui = {
     footer: 'This page counts visits and contact clicks, without cookies.',
   },
   es: {
-    nav: { projects: 'Proyectos', experience: 'Experiencia', contact: 'Escribime', cv: 'CV', theme: 'Cambiar entre claro y oscuro', menu: 'Principal' },
+    nav: { projects: 'Proyectos', experience: 'Experiencia', contact: 'Contacto', cv: 'CV', theme: 'Cambiar entre claro y oscuro', menu: 'Principal' },
     meta: { title: 'Lian Yang, desarrollo en Python, web e IA', description: 'Lian Yang hace aplicaciones web, APIs y herramientas con IA. 3 años de trabajo freelance, disponible para empleos y proyectos remotos desde Paraguay (UTC−3). Español e inglés.' },
     skip: 'Saltar al contenido', home: 'Lian Yang, inicio',
     status: 'Disponible para trabajo remoto',
@@ -51,9 +50,9 @@ export const ui = {
     lead: 'Soy Lian Yang y tengo 3 años de trabajo freelance en desarrollo para pequeñas empresas. Hago el servidor en Python, las pantallas en React y conecto modelos de IA donde le ahorran tiempo a la gente.',
     facts: [['Busco', 'Trabajo remoto en backend, full-stack o IA. También proyectos puntuales.'], ['Vivo en', 'Paraguay (UTC−3), con horario compatible con equipos de América.'], ['Idiomas', 'Español (nativo) e inglés (C1).']],
     heroCaption: 'GlosSub, mi programa de código abierto para aprender idiomas con videos',
-    email: { write: 'Escribime', copy: 'Copiar dirección', copied: 'Copiada', job: 'Escribir por un empleo', project: 'Escribir por un proyecto',
+    email: { copy: 'Copiar dirección', copied: 'Copiada', job: 'Escribir por un empleo', project: 'Escribir por un proyecto',
       jobSubject: 'Un empleo para Lian Yang', jobBody: 'Hola, Lian:\n\nPuesto:\nEmpresa:\nTipo de contrato:\n\n', projectSubject: 'Un proyecto para Lian Yang', projectBody: 'Hola, Lian:\n\nQué necesito:\nPara cuándo:\n\n' },
-    cvLong: 'Descargar CV (PDF)',
+    ctaProjects: 'Ver proyectos', ctaContact: 'Contactame', cvLong: 'Descargar CV (PDF)',
     projectsTitle: 'Proyectos que podés comprobar', projectsIntro: 'Tres tienen el código público, y uno está funcionando en esta misma página.',
     shows: 'Qué demuestra', otherProjects: 'Más proyectos',
     helpTitle: 'Qué puedo hacer por vos', alsoTitle: 'También trabajo con',
@@ -64,7 +63,6 @@ export const ui = {
     contactTitle: 'Contame qué necesitás', contactText: 'Puede ser un puesto en tu equipo, o algo que haya que construir o arreglar. Con un par de líneas alcanza para empezar, en español o en inglés.',
     contactElsewhere: 'También en',
     readMore: 'Ver el proyecto', back: 'Todos los proyectos', next: 'Siguiente proyecto',
-    projectContact: '¿Necesitás algo así?',
     features: 'Qué podés hacer', built: 'Qué hice yo', note: 'Para tener en cuenta', screenshots: 'Capturas', scenes: 'Fondos animados', listen: 'Escuchar', tryIt: 'Probalo ahora',
     techTitle: 'Para quien quiera los detalles técnicos', techIntro: 'Cómo funciona por dentro, por qué lo hice así y qué le falta.', madeWith: 'Hecho con', how: 'Cómo funciona', architecture: 'Diagrama', decisions: 'Decisiones', results: 'Resultados', limits: 'Límites y próximos pasos',
     chat: { title: 'Preguntá sobre mi trabajo', hint: 'Respondo con los documentos de Lian y te muestro de dónde sale cada respuesta. También puedo usar esta página por vos.', localMode: 'Modo rápido: búsqueda en tu navegador (el servidor de IA no está listo)', fallbackNote: 'El servidor de IA no está disponible. Respuesta rápida sin IA:', aiMode: 'Asistente con IA', placeholder: 'ej. “modo oscuro” o “¿Cómo funciona GlosSub?”', send: 'Enviar', thinking: 'Pensando…', waking: 'Despertando el servidor de IA… (puede tardar hasta un minuto)', sources: 'Fuentes', commandsLabel: 'Pedile que haga algo', questionsLabel: 'O preguntá', commands: ['Quiero ver el proyecto ELF Reader', 'Cambiá a modo oscuro', 'Llevame a la sección de contacto'], suggestions: ['¿Está disponible para trabajar?', '¿Qué experiencia tiene?', '¿Cuál es su stack?', '¿Qué proyecto de LangGraph hizo y cómo funciona?', '¿Cómo ayuda GlosSub a aprender idiomas?'], trace: 'Cómo llegó a esta respuesta', sourcesTitle: 'Fragmentos usados', cachedNote: 'preparada de antemano (0 llamadas a la API)', lruNote: 'respuesta guardada (0 llamadas a la API)', tooLong: 'Por favor, escribí preguntas de menos de 300 caracteres.', limitNote: 'Preguntas propias: 8 por día · máx. 300 caracteres', localCmd: 'Lo hizo tu navegador mientras el servidor de IA no está disponible.', localTrace: 'detección de intención en el navegador (sin LLM): el servidor de IA no estaba disponible' },
@@ -220,7 +218,7 @@ export const projects = [
         ],
         results: [
           'Online on this page, with no monthly cost.',
-          '68 automatic tests for the server and 33 for the page. They run on every change, without using the real AI.',
+          '68 automatic tests for the server and 34 for the page. They run on every change, without using the real AI.',
         ],
         limits: [
           'The protections against malicious instructions lower the risk but don’t remove it.',
@@ -255,7 +253,7 @@ export const projects = [
         ],
         results: [
           'En línea en esta página, sin costo mensual.',
-          '68 pruebas automáticas del servidor y 33 de la página. Corren con cada cambio, sin usar la IA real.',
+          '68 pruebas automáticas del servidor y 34 de la página. Corren con cada cambio, sin usar la IA real.',
         ],
         limits: [
           'Las protecciones contra instrucciones maliciosas bajan el riesgo, pero no lo eliminan.',

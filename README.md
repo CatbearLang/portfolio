@@ -2,11 +2,11 @@
 
 **Live site:** https://catbearlang.github.io/portfolio
 
-My portfolio, in English and Spanish. The start page says what I do, that I'm available and how to write to me; each project page says first what the project is for and leaves the technical part for the end. It includes an assistant that answers questions about my work from my project documents, shows its sources and **uses the page on request**: say "switch to dark mode", "open ELF Reader" or "take me to the contact section" and a cursor moves to the real control, highlights it and clicks it.
+My portfolio, in English and Spanish. The start page says what I do and that I'm available, and ends with how to write to me; each project page says first what the project is for and leaves the technical part for the end. It includes an assistant that answers questions about my work from my project documents, shows its sources and **uses the page on request**: say "switch to dark mode", "open ELF Reader" or "take me to the contact section" and a cursor moves to the real control, highlights it and clicks it.
 
 - Frontend: React + Vite, prerendered to static HTML on GitHub Pages, one address per project and language (`frontend/`)
 - Backend: FastAPI + LangGraph + LangChain, free Render instance, free LLM through OpenRouter (`backend/`)
-- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 68 backend tests (fake LLM, no network) + 33 frontend tests (in-browser command matcher, content in both languages, contact address, media files)
+- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 68 backend tests (fake LLM, no network) + 34 frontend tests (in-browser command matcher, content in both languages, contact address, media files)
 - Evaluation: `backend/eval/questions.jsonl` (39 labeled questions) and `python -m scripts.eval`
 
 ## Architecture

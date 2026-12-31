@@ -1,4 +1,4 @@
-// Whoever wants to write must find the address everywhere: on every page, in the assistant and on the server.
+// The address is written once, at the end of the start page. The assistant and the server must give the same one.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -44,4 +44,13 @@ test('visit counts keep only the site a visitor came from, or the name put in th
 test('every project says what it shows, in both languages', () => {
   for (const p of projects) for (const l of ['en', 'es']) assert.ok(p[l].shows?.length > 20, p.slug)
   assert.ok(ui.en.email.copy && ui.es.email.copy)
+})
+
+test('the address and the profiles appear only in the contact section, at the end of the start page', () => {
+  const app = read('frontend/src/App.jsx')
+  const contact = app.slice(app.indexOf('function Contact('), app.indexOf('function Ask('))
+  const copy = app.slice(app.indexOf('function CopyEmail('), app.indexOf('function Home('))
+  const rest = app.replace(contact, '').replace(copy, '')
+  assert.equal(app.match(/<Contact /g).length, 1)
+  assert.doesNotMatch(rest.replace(/^import .*$|^const mailto.*$/gm, ''), /mailto\(|EMAIL|LINKEDIN|GITHUB|<CopyEmail/)
 })

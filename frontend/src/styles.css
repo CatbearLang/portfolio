@@ -19,7 +19,6 @@ main{outline:0}
 .nav nav{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:.95rem}
 .nav nav a:not(.btn),.nav .icon{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:40px;padding:0 10px;color:var(--muted);background:none;border:0;border-radius:8px}
 .nav nav a:not(.btn):hover,.nav .icon:hover{color:var(--text)}
-.nav .btn{margin-left:8px}
 .moon{display:none}[data-theme="dark"] .moon{display:block}[data-theme="dark"] .sun{display:none}
 
 .btn{flex:none;max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border:1px solid var(--text);border-radius:999px;background:var(--text);color:var(--on-text);font-weight:560;transition:opacity .15s,background .15s}
@@ -170,7 +169,7 @@ figcaption{font-size:.92rem;color:var(--faint);margin-top:8px;line-height:1.45}
   body{font-size:16.5px}
   main,footer,.nav{padding-inline:20px}
   .ask,.contact{margin-inline:-20px;padding-inline:20px}
-  .nav{min-height:60px;gap:8px}.nav nav a.wide{display:none}.nav nav{gap:0}.nav nav a:not(.btn),.nav .icon{padding:0 8px}.nav .btn{margin-left:6px;padding:0 15px}
+  .nav{min-height:60px;gap:8px}.nav nav a.wide{display:none}.nav nav{gap:0}.nav nav a:not(.btn),.nav .icon{padding:0 8px}
   .hero,.project-row,.pair,.ask,.split,.rows li,.features li{grid-template-columns:minmax(0,1fr)}
   .hero{padding-block:24px 36px;gap:36px}.status{margin-bottom:14px}.hero .lead{margin:16px 0 22px;font-size:1.05rem}
   .hero .cta .btn{flex:1 1 auto}.contact .btn{flex:1 1 100%}

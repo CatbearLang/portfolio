@@ -41,7 +41,7 @@ export default function App({ initial }) {
   const goSection = id => e => {
     e?.preventDefault()
     const scroll = () => (id === 'top' ? window.scrollTo({ top: 0, behavior: smooth() }) : document.getElementById(id)?.scrollIntoView({ behavior: smooth() }))
-    if (slug && id !== 'contact') { navigate({ slug: null }); setTimeout(scroll, 80) } else scroll() // every page has its own contact section
+    if (slug) { navigate({ slug: null }); setTimeout(scroll, 80) } else scroll()
   }
   const switchLang = e => { e.preventDefault(); const l = lang === 'en' ? 'es' : 'en'; try { localStorage.setItem('lang', l) } catch {} navigate({ lang: l }, { keepScroll: true }) }
   const used = event => () => track(event, route)
@@ -55,10 +55,10 @@ export default function App({ initial }) {
         <nav aria-label={t.nav.menu}>
           <a className="wide" href="#projects" data-ui="nav-projects" onClick={goSection('projects')}>{t.nav.projects}</a>
           <a className="wide" href="#experience" data-ui="nav-experience" onClick={goSection('experience')}>{t.nav.experience}</a>
+          <a className="wide" href="#contact" data-ui="nav-contact" onClick={goSection('contact')}>{t.nav.contact}</a>
           <a href={cvFile(lang)} download data-ui="cv" onClick={used('cv')}>{t.nav.cv}</a>
           <button className="icon" data-ui="theme-toggle" onClick={() => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')} aria-label={t.nav.theme} title={t.nav.theme}>{Icon.theme}</button>
           <a {...linkProps({ lang: lang === 'en' ? 'es' : 'en', slug })} className="lang" data-ui="lang-toggle" onClick={switchLang} lang={lang === 'en' ? 'es' : 'en'} aria-label={lang === 'en' ? 'Ver en español' : 'View in English'}>{lang === 'en' ? 'ES' : 'EN'}</a>
-          <a className="btn small" href="#contact" data-ui="nav-contact" onClick={goSection('contact')}>{t.nav.contact}</a>
         </nav>
       </header>
       <main id="main" tabIndex={-1}>{project ? <ProjectPage key={project.slug} p={project} {...ctx} onChat={() => setChatOpen(true)} /> : <Home {...ctx} />}</main>
@@ -97,10 +97,9 @@ function Home({ lang, t, used, onAsk, goSection }) {
           <h1>{t.headline}</h1>
           <p className="lead">{t.lead}</p>
           <div className="cta">
-            <a className="btn" href={mailto()} onClick={used('email')}>{t.email.write}</a>
-            <a className="btn ghost" href={cvFile(lang)} download onClick={used('cv')}>{t.cvLong}</a>
+            <a className="btn" href="#projects" onClick={goSection('projects')}>{t.ctaProjects}</a>
+            <a className="btn ghost" href="#contact" onClick={goSection('contact')}>{t.ctaContact}</a>
           </div>
-          <CopyEmail t={t} used={used} />
         </div>
         <a className="hero-shot" {...linkProps({ lang, slug: lead.slug })}>
           <img src={asset(pick(lead.image, lang))} alt={lead.imageAlt[lang]} width="1100" height="829" fetchPriority="high" />
@@ -141,11 +140,12 @@ function Home({ lang, t, used, onAsk, goSection }) {
   )
 }
 
-function Contact({ lang, t, used, title }) {
+// The only place with the address and the profiles: the end of the start page.
+function Contact({ lang, t, used }) {
   const e = t.email
   return (
     <section id="contact" className="contact">
-      <h2>{title || t.contactTitle}</h2>
+      <h2>{t.contactTitle}</h2>
       <p>{t.contactText}</p>
       <div className="address"><CopyEmail t={t} used={used} /></div>
       <div className="cta">
@@ -253,41 +253,37 @@ function Evaluation({ e }) {
 }
 
 // First what the project is and what you can do with it, for anyone. The technical part comes after, in its own panel.
-// Each page ends with a way to write: many people land here from a direct link.
-function ProjectPage({ p, lang, t, used, onChat }) {
+function ProjectPage({ p, lang, t, onChat }) {
   const c = p[lang], k = c.tech
   const next = projects[(projects.indexOf(p) + 1) % projects.length]
   return (
-    <>
-      <article className="project" style={{ '--accent': p.accent }}>
-        <a {...linkProps({ lang, slug: null })} className="back">{t.back}</a>
-        <h1>{p.icon && <img className="app-icon" src={asset(p.icon)} alt="" width="44" height="44" />}{p.name}</h1>
-        <p className="kind">{c.kind}</p>
-        <p className="lead">{c.tagline}</p>
-        {(p.chatCta || p.links.length > 0) && <div className="cta">{p.chatCta && <button className="btn" onClick={onChat}>{t.tryIt}</button>}{p.links.map(([n, u], i) => <a key={u} className={`btn${p.chatCta || i ? ' ghost' : ''}`} href={u} target="_blank" rel="noreferrer">{pick(n, lang)}</a>)}</div>}
-        <HeroMedia p={p} lang={lang} />
-        {p.audio && <AudioList items={p.audio} lang={lang} title={t.listen} />}
-        <div className="story">{c.story.map(x => <p key={x}>{x}</p>)}</div>
-        <h2>{t.features}</h2>
-        <ul className="features">{c.features.map(([n, x]) => <li key={n}><b>{n}</b><span>{x}</span></li>)}</ul>
-        {p.gallery && <Gallery items={p.gallery} lang={lang} title={t.screenshots} variant={p.galleryShape || 'shots'} />}
-        {p.scenes && <Gallery items={p.scenes} lang={lang} title={t.scenes} variant="scenes" />}
-        <h2>{t.built}</h2><div className="story">{c.built.map(x => <p key={x}>{x}</p>)}</div>
-        {c.note && <p className="note"><b>{t.note}.</b> {c.note}</p>}
+    <article className="project" style={{ '--accent': p.accent }}>
+      <a {...linkProps({ lang, slug: null })} className="back">{t.back}</a>
+      <h1>{p.icon && <img className="app-icon" src={asset(p.icon)} alt="" width="44" height="44" />}{p.name}</h1>
+      <p className="kind">{c.kind}</p>
+      <p className="lead">{c.tagline}</p>
+      {(p.chatCta || p.links.length > 0) && <div className="cta">{p.chatCta && <button className="btn" onClick={onChat}>{t.tryIt}</button>}{p.links.map(([n, u], i) => <a key={u} className={`btn${p.chatCta || i ? ' ghost' : ''}`} href={u} target="_blank" rel="noreferrer">{pick(n, lang)}</a>)}</div>}
+      <HeroMedia p={p} lang={lang} />
+      {p.audio && <AudioList items={p.audio} lang={lang} title={t.listen} />}
+      <div className="story">{c.story.map(x => <p key={x}>{x}</p>)}</div>
+      <h2>{t.features}</h2>
+      <ul className="features">{c.features.map(([n, x]) => <li key={n}><b>{n}</b><span>{x}</span></li>)}</ul>
+      {p.gallery && <Gallery items={p.gallery} lang={lang} title={t.screenshots} variant={p.galleryShape || 'shots'} />}
+      {p.scenes && <Gallery items={p.scenes} lang={lang} title={t.scenes} variant="scenes" />}
+      <h2>{t.built}</h2><div className="story">{c.built.map(x => <p key={x}>{x}</p>)}</div>
+      {c.note && <p className="note"><b>{t.note}.</b> {c.note}</p>}
 
-        <section className="tech" aria-labelledby="tech-title">
-          <h2 id="tech-title">{t.techTitle}</h2><p className="tech-intro">{t.techIntro}</p>
-          <p className="made-with"><b>{t.madeWith}</b> {p.tags.join(' · ')}</p>
-          <h3>{t.how}</h3><ol>{k.how.map(x => <li key={x}>{x}</li>)}</ol>
-          {p.diagram && <><h3>{t.architecture}</h3><Diagram lang={lang} /></>}
-          <h3>{t.decisions}</h3><List items={k.decisions} />
-          <h3>{t.results}</h3><List items={k.results} />
-          {c.evaluation && <Evaluation e={c.evaluation} />}
-          <h3>{t.limits}</h3><List items={k.limits} />
-        </section>
-        <a {...linkProps({ lang, slug: next.slug })} className="next"><span>{t.next}</span><b>{next.name} {Icon.arrow}</b></a>
-      </article>
-      <Contact lang={lang} t={t} used={used} title={t.projectContact} />
-    </>
+      <section className="tech" aria-labelledby="tech-title">
+        <h2 id="tech-title">{t.techTitle}</h2><p className="tech-intro">{t.techIntro}</p>
+        <p className="made-with"><b>{t.madeWith}</b> {p.tags.join(' · ')}</p>
+        <h3>{t.how}</h3><ol>{k.how.map(x => <li key={x}>{x}</li>)}</ol>
+        {p.diagram && <><h3>{t.architecture}</h3><Diagram lang={lang} /></>}
+        <h3>{t.decisions}</h3><List items={k.decisions} />
+        <h3>{t.results}</h3><List items={k.results} />
+        {c.evaluation && <Evaluation e={c.evaluation} />}
+        <h3>{t.limits}</h3><List items={k.limits} />
+      </section>
+      <a {...linkProps({ lang, slug: next.slug })} className="next"><span>{t.next}</span><b>{next.name} {Icon.arrow}</b></a>
+    </article>
   )
 }
