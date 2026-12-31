@@ -6,7 +6,7 @@ My portfolio, in English and Spanish. The start page says what I do and that I'm
 
 - Frontend: React + Vite, prerendered to static HTML on GitHub Pages, one address per project and language (`frontend/`)
 - Backend: FastAPI + LangGraph + LangChain, free Render instance, free LLM through OpenRouter (`backend/`)
-- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 145 backend tests (fake LLM, no network, a throwaway PostgreSQL) + 37 frontend tests (in-browser command matcher, content in both languages, contact address, media files)
+- Tests ([CI](https://github.com/CatbearLang/portfolio/actions/workflows/ci.yml)): 148 backend tests (fake LLM, no network, a throwaway PostgreSQL) + 37 frontend tests (in-browser command matcher, content in both languages, contact address, media files)
 - Evaluation: `backend/eval/questions.jsonl` (39 labeled questions) and `python -m scripts.eval`
 
 ## Architecture
@@ -92,7 +92,7 @@ What remains: prompt injection can't be ruled out, only limited (see below); a g
 
 ### Monitoring
 
-`GET /api/stats` feeds [the monitoring page](https://catbearlang.github.io/portfolio/monitor/): median and 95th percentile response time, failures, share of answers whose sources passed the check, model calls, tokens and the cost the provider reports. For each question it stores the day, the outcome and those numbers. There is no column for the question, the answer, the time or the visitor. Below 20 questions in 30 days it returns no figures: percentages of a handful mean nothing and could tell what one person did.
+`GET /api/stats` feeds [the monitoring page](https://catbearlang.github.io/portfolio/monitor/): median and 95th percentile response time, failures, share of answers whose sources passed the check, model calls, tokens and the cost the provider reports. For each question it stores the day, the outcome and those numbers. Saved answers and refusals are counted up to 20 a minute per visitor and 500 a day, so a script can't bury the figures. There is no column for the question, the answer, the time or the visitor. Below 20 questions in 30 days it returns no figures: percentages of a handful mean nothing and could tell what one person did.
 
 It doesn't measure whether an answer was useful, and "with a source" is the opinion of a second model call, which can be wrong.
 

@@ -43,18 +43,25 @@ class MemoryStore:
     kind = "memory"
 
     def __init__(self, size: int = 5000):
-        self._rows: deque[dict] = deque(maxlen=size)
+        # Apart, so that a busy MCP client can't push the page's questions out.
+        self._rows: dict[str, deque[dict]] = {"web": deque(maxlen=size), "mcp": deque(maxlen=size)}
         self._totals: dict[tuple[date, str], int] = {}
         self._lock = threading.Lock()
 
     def record(self, u: Usage) -> None:
         with self._lock:
-            self._rows.append({"day": today(), **asdict(u)})
+            self._rows[u.channel].append({"day": today(), **asdict(u)})
 
     def rows(self, days: int = 30) -> list[dict]:
+        """The page's questions. Queries from other AIs are only counted."""
         first = today() - timedelta(days=days)
         with self._lock:
-            return [r for r in self._rows if r["day"] > first]
+            return [r for r in self._rows["web"] if r["day"] > first]
+
+    def mcp_calls(self, days: int = 30) -> int:
+        first = today() - timedelta(days=days)
+        with self._lock:
+            return sum(r["day"] > first for r in self._rows["mcp"])
 
     def take(self, name: str, limit: int) -> bool:
         """Add one to today's total unless it already reached `limit`."""
@@ -84,9 +91,12 @@ class PostgresStore:
 
     def rows(self, days: int = 30) -> list[dict]:
         names = ("day", "channel", "outcome", "ms", "calls", "tokens_in", "tokens_out", "cost")
-        got = self.db.run(f"SELECT {', '.join(names)} FROM assistant.usage WHERE day > %s ORDER BY day DESC LIMIT 20000",
+        got = self.db.run(f"SELECT {', '.join(names)} FROM assistant.usage WHERE day > %s AND channel = 'web' ORDER BY day DESC LIMIT 20000",
                           (today() - timedelta(days=days),))
         return [dict(zip(names, r)) for r in got]
+
+    def mcp_calls(self, days: int = 30) -> int:
+        return self.db.run("SELECT count(*) FROM assistant.usage WHERE day > %s AND channel = 'mcp'", (today() - timedelta(days=days),))[0][0]
 
     def take(self, name: str, limit: int) -> bool:
         local = self._memory.take(name, limit)  # also counted here: if the database goes away, the limit holds
@@ -108,10 +118,9 @@ def _percentile(values: list[int], p: float) -> int:
     return values[min(len(values) - 1, round(p * (len(values) - 1)))]
 
 
-def summary(rows: list[dict], kind: str, days: int, min_sample: int = MIN_SAMPLE) -> dict:
+def summary(web: list[dict], kind: str, days: int, mcp_calls: int = 0, min_sample: int = MIN_SAMPLE) -> dict:
     """The public figures. With fewer than `min_sample` questions there are no figures at all: percentages of a handful
     of questions mean nothing, and they could tell what one single visitor did."""
-    web = [r for r in rows if r["channel"] == "web"]
     # Questions that reached the AI: refusals by a limit and saved answers would make the times and errors look better.
     asked = [r for r in web if r["outcome"] not in ("cached", "limited")]
     out = {"days": days, "store": kind, "min_sample": min_sample, "enough": len(asked) >= min_sample}
@@ -122,7 +131,7 @@ def summary(rows: list[dict], kind: str, days: int, min_sample: int = MIN_SAMPLE
     priced = [float(r["cost"]) for r in asked if r["cost"] is not None]
     n = len(asked)
     out.update(
-        since=min(r["day"] for r in rows).isoformat(), questions=n,
+        since=min(r["day"] for r in web).isoformat(), questions=n,
         cached=sum(r["outcome"] == "cached" for r in web), limited=sum(r["outcome"] == "limited" for r in web),
         errors=round(sum(r["outcome"] == "error" for r in asked) / n, 3),
         p50_ms=_percentile(replied, 0.5) if replied else None, p95_ms=_percentile(replied, 0.95) if replied else None,
@@ -131,6 +140,6 @@ def summary(rows: list[dict], kind: str, days: int, min_sample: int = MIN_SAMPLE
         calls=round(sum(r["calls"] for r in asked) / n, 1),
         tokens=round(sum(r["tokens_in"] + r["tokens_out"] for r in asked) / n),
         cost_usd=round(sum(priced), 4) if priced else None, priced=len(priced),
-        mcp_calls=sum(r["channel"] == "mcp" and r["outcome"] == "tool" for r in rows),
+        mcp_calls=mcp_calls,
     )
     return out

@@ -81,6 +81,15 @@ def test_the_days_total_survives_a_restart_and_holds_with_many_at_once(db):
 
 
 @needs_db
+def test_usage_is_written_and_read(db):
+    s = PostgresStore(db)
+    before, mcp = len(s.rows()), s.mcp_calls()
+    s.record(Usage("web", "answered", 1200, 3, 900, 100, 0.0))
+    s.record(Usage("mcp", "tool", 4))
+    assert len(s.rows()) == before + 1 and s.mcp_calls() == mcp + 1 and s.rows()[0]["ms"] == 1200
+
+
+@needs_db
 def test_api_with_the_database(app_url, monkeypatch):
     from fastapi.testclient import TestClient
     for k, v in {"LLM_PROVIDER": "fake", "EMBED_BACKEND": "hash", "DATABASE_URL": app_url, "GLOBAL_DAILY": "100"}.items():

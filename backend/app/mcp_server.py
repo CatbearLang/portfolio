@@ -85,8 +85,8 @@ def http_app(server: MCPServer, hosts: list[str]):
 class Gate:
     """In front of /mcp: only POST (a GET would keep a connection open), and its own limits per visitor and per day."""
 
-    def __init__(self, app, visitor: Callable, per_minute: int = 30, per_day: int = 2000, on_limit: Callable[[], None] = lambda: None):
-        self.app, self.visitor, self.on_limit = app, visitor, on_limit
+    def __init__(self, app, visitor: Callable, per_minute: int = 30, per_day: int = 2000):
+        self.app, self.visitor = app, visitor
         self.window, self.day = Window(per_minute), DailyCap(per_day)
 
     async def __call__(self, scope, receive, send):
@@ -95,7 +95,6 @@ class Gate:
         if scope["method"] != "POST":
             return await self._refuse(send, 405, "Use POST: this server keeps no sessions.", [(b"allow", b"POST")])
         if not (self.window.take(self.visitor(scope)) and self.day.take()):
-            self.on_limit()
             return await self._refuse(send, 429, "Too many requests. Try again in a minute.", [(b"retry-after", b"60")])
         await self.app(scope, receive, send)
 

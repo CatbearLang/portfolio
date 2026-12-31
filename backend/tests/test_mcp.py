@@ -41,8 +41,7 @@ def test_tools_answer_without_calling_the_model_or_using_questions(m, monkeypatc
         assert len(got) == 2 and got[0]["document"].startswith("glossub")
         assert "# Lian Yang" in call(c, "read_document", name="profile")["content"][0]["text"]
         assert any(p["name"] == "GlosSub" for p in call(c, "list_projects")["structuredContent"]["result"])
-        rows = m.store.rows()
-        assert [r["channel"] for r in rows] == ["mcp"] * 3 and m.store._totals == {} and sum(r["calls"] for r in rows) == 0
+        assert m.store.mcp_calls() == 3 and m.store.rows() == [] and m.store._totals == {}
 
 
 @pytest.mark.parametrize("name", ["../../app/config", "/etc/passwd", "profile.md", ""])

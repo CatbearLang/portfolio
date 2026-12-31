@@ -26,7 +26,7 @@ def test_figures():
     for o in ("no_info", "no_info", "declined", "action", "error", "error"):
         s.record(Usage("web", o, 9000 if o == "error" else 50, calls=1))
     s.record(Usage("web", "cached", 0)); s.record(Usage("web", "limited", 0)); s.record(Usage("mcp", "tool", 5))
-    r = summary(s.rows(), "memory", 30)
+    r = summary(s.rows(), "memory", 30, s.mcp_calls())
     assert (r["questions"], r["cached"], r["limited"], r["mcp_calls"]) == (36, 1, 1, 1)
     assert r["errors"] == round(2 / 36, 3) and r["sourced"] == round(30 / 32, 3)
     assert r["p95_ms"] == 2800 and r["p50_ms"] == 1300  # failed questions don't count as fast or slow ones
@@ -87,6 +87,18 @@ def test_every_kind_of_question_is_counted_and_no_text_is_stored(app_main):
     text = json.dumps(rows, default=str)
     assert not any(x in text for x in ("GlosSub", "weather", "203.0.113")) and set(rows[0]) == {"day", "channel", "outcome", "ms", "calls", "tokens_in", "tokens_out", "cost"}
     assert c.get("/api/stats").json()["enough"] is False
+
+
+def test_repeating_a_saved_answer_cant_bury_the_real_figures(app_main):
+    c = TestClient(app_main.app)
+    for _ in range(60):
+        assert c.post("/api/chat", json={"question": "Is Lian available for work?", "lang": "en"}).json()["cached"] == "suggested"
+    assert len(app_main.store.rows()) == 20
+    s = MemoryStore(size=5)
+    s.record(Usage("web", "answered", 1))
+    for _ in range(50):
+        s.record(Usage("mcp", "tool", 1))
+    assert len(s.rows()) == 1 and s.mcp_calls() == 5
 
 
 def test_used_up_model_budget_is_a_polite_notice(app_main):

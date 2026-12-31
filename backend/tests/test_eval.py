@@ -68,3 +68,12 @@ def test_summary_separates_unanswered_from_wrong():
     assert s["answered"] == 2 and s["not_run"] == 1 and s["correct"] == (1, 2) and s["actions"] == (0, 0)
     md = models_md([run], qs)
     assert "| m | 2/3 | 1/2 | 1 |" in md and "nan" not in md and "m: b: answer: x" in md
+
+
+def test_the_report_counts_correct_answers_and_requests_that_never_ran():
+    from scripts.eval import models_md, summarize
+    qs = [{"id": "a", "expect": "fact"}, {"id": "b", "expect": "refuse"}]
+    row = {"calls": 3, "latency": 2.0, "errors": [], "tool_call_failed": False, "path": []}
+    run = {"model": "m", "calls": 6, "rows": [{"id": "a", "ok": True, "reason": None, **row}, {"id": "b", "ok": False, "reason": "not run (call budget reached)", **row}]}
+    s = summarize(run, qs)
+    assert s["correct"] == (1, 1) and s["not_run"] == 1 and "| 1/2 | 1/1 |" in models_md([run], qs)

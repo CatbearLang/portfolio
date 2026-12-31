@@ -97,6 +97,7 @@ quotas = Quotas(per_ip_day=int(os.getenv("IP_DAILY", "8")), burst=int(os.getenv(
                 global_day=GLOBAL_DAILY, take_global=lambda: store.take("questions", GLOBAL_DAILY))
 call_cap = DailyCap(int(os.getenv("LLM_CALLS_DAILY", "300")))  # hard ceiling of model calls, whatever the questions need
 visit_cap = DailyCap(int(os.getenv("VISITS_DAILY", "2000")))  # keeps a script from flooding the log
+free_window, free_cap = Window(20), DailyCap(500)
 visit_window = Window(int(os.getenv("VISITS_PER_MINUTE", "20")))
 cache = AnswerCache(BASE / "data" / "suggested.json")
 
@@ -205,6 +206,13 @@ def run_graph(question: str, lang: str, history: list[dict]) -> dict:
                         for s in out.get("sources", [])]}
 
 
+def count_free(result: str, request: Request) -> None:
+    """Saved answers and refusals cost nothing and have no limit of their own, so counting them has one: a script that
+    repeats a question can't fill the store or bury the real figures."""
+    if free_window.take(visitor(request)) and free_cap.take():
+        store.record(Usage("web", result, 0))
+
+
 def notice(kind: str, lang: str, node: str, **fmt) -> ChatOut:
     return ChatOut(answer=LIMIT_MSG[kind][lang].format(**fmt), sources=[], limited=kind,
                    trace=[Step(node=node, detail=kind)])
@@ -252,11 +260,11 @@ def chat(body: ChatIn, request: Request):
     history = [{"role": t.role, "text": t.text[:MAX_TURN_CHARS]} for t in body.history[-MAX_TURNS:]]
     hit = None if history else cache.get(q, lang)  # follow-ups depend on context: never cached
     if hit:
-        store.record(Usage("web", "cached", 0))
+        count_free("cached", request)
         return ChatOut(**hit[0], cached=hit[1])
     refused = quotas.check(visitor(request))
     if refused:
-        store.record(Usage("web", "limited", 0))
+        count_free("limited", request)
         return notice(refused, lang, "rate_limit", n=quotas.per_ip_day)
     meter, start = Meter(daily=call_cap), time.perf_counter()
     token, result = METER.set(meter), "error"
@@ -300,7 +308,7 @@ def stats() -> dict:
     """Public figures of the last 30 days, for the monitoring page. Computed at most once a minute."""
     if _stats["value"] is None or time.monotonic() - _stats["at"] > 60:
         try:
-            _stats["value"] = summary(store.rows(30), store.kind, 30)
+            _stats["value"] = summary(store.rows(30), store.kind, 30, store.mcp_calls(30))
         except Exception as e:
             log.warning("no figures: %s", type(e).__name__)
             raise HTTPException(status_code=503, detail="stats_unavailable")

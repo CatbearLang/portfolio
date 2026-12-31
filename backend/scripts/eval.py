@@ -244,7 +244,7 @@ def run_model(model: str, kb, settings: Settings, qs: list[dict], cap: int, gap:
 def not_run(r: dict) -> bool:
     """The model never produced an answer: call budget reached, or the provider failed the request
     (rate limit, rejected request, server error). These are availability problems, not wrong answers."""
-    return r["reason"].startswith(("not run", "provider error"))
+    return (r["reason"] or "").startswith(("not run", "provider error"))
 
 
 def summarize(run: dict, qs: list[dict]) -> dict:
