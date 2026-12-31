@@ -55,7 +55,7 @@ When the free backend is asleep, still waking up or out of quota, `frontend/src/
 
 ### Retrieval and answers
 
-- **Hybrid search:** BM25 (60%) + semantic embeddings (40%) from [model2vec](https://github.com/MinishLab/model2vec) `minishlab/potion-base-8M` (static, ~30 MB, no torch) in a FAISS flat index. The live server used about 225 MB in December 2026, so it fits Render's 512 MB free instance.
+- **Hybrid search:** BM25 (60%) + semantic embeddings (40%) from [model2vec](https://github.com/MinishLab/model2vec) `minishlab/potion-base-8M` (static, ~30 MB, no torch) in a FAISS flat index. The live server uses about 275 MB (December 2026), so it fits Render's 512 MB free instance.
 - **Fixed score scale:** BM25 is squashed with `bm25 / (bm25 + 4)` instead of being divided by the best hit of each query. Before, every query's top hit looked perfect, so the minimum score filtered nothing; now `RETRIEVAL_MIN_SCORE` (0.25) drops weak matches, and a top hit at or above `SKIP_GRADE_SCORE` (0.6) skips the LLM grading call.
 - **Grounded answers:** the answer prompt allows only the numbered sources; a second LLM call checks the answer, retries once with stricter instructions, then says "I don't have that information".
 - **LLM calls per question:** 1 for page commands and off-topic messages; typically 3 to 4 for questions (agent, grade unless skipped, answer, check); max 8; 0 for regex-declined, precomputed or cached questions.
