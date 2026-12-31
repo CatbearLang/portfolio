@@ -23,7 +23,8 @@ OR_LINKEDIN = {"en": f" or on LinkedIn ({LINKEDIN})", "es": f" o por LinkedIn ({
 
 
 def norm(s: str) -> str:
-    return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
+    # NFKD also turns look-alike letters such as full-width "ｉｇｎｏｒｅ" into plain ones before the rules run.
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
 
 
 # Request for Lian's code/repos (not "write me some code").

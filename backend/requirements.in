@@ -1,0 +1,14 @@
+# What the backend needs. requirements.txt is generated from this file with exact versions and hashes:
+#   uv pip compile requirements.in -o requirements.txt --universal --python-version 3.11 --generate-hashes
+fastapi>=0.120
+starlette>=1.3.1        # earlier versions have known vulnerabilities (CVE-2025-54121, CVE-2026-48710, CVE-2026-54283...)
+uvicorn                 # without [standard]: no WebSockets or file watcher to maintain
+langgraph>=1.0,<2
+langchain-core>=1.0,<2
+langchain-openai>=1.0,<2
+model2vec>=0.6,<1
+# fastembed>=0.4  # optional (EMBED_BACKEND=fastembed); too heavy for Render free (512 MB)
+faiss-cpu>=1.8,<2
+httpx>=0.27
+pydantic>=2.7,<3
+numpy

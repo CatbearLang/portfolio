@@ -5,7 +5,7 @@ plus guards, a grounding check and conversation memory).
                        --(code_request)--> retrieve (same tool, called directly)
                        --(unsure)--> generate_query_or_respond  (LLM with bind_tools([search_portfolio_docs]))
     generate_query_or_respond --tools_condition--> tools  (ToolNode runs the retriever tool)
-                              --no tool call-----> direct_reply -> END   (LLM's own short reply, sanitized)
+                              --no tool call-----> direct_reply -> END   (fixed refusal; the LLM's text is not shown)
                               --tool calling failed--> route (plain-text LLM router fallback) -> retrieve | decline
     tools / retrieve -> grade_documents (1 LLM call grades all chunks)
     grade_documents --(relevant)--> answer --> check --(supported)--> END
@@ -35,7 +35,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 
-from .guard import EMAIL, MSG, OR_LINKEDIN, PUBLIC_REPOS, prefilter as regex_prefilter
+from .guard import EMAIL, GITHUB, MSG, OR_LINKEDIN, PUBLIC_REPOS, prefilter as regex_prefilter
 from .kb import KnowledgeBase
 from .page_actions import UI_TOOL_NAMES, UI_TOOLS, confirmation, validate as validate_actions
 from .llm import ChatLLM
@@ -137,7 +137,7 @@ class ChatState(TypedDict, total=False):
     trace: Annotated[list, operator.add]  # visible agent steps, appended by every node
 
 
-_TAG = re.compile(r"</?\s*(system|user_question|conversation|document|assistant)\b[^>]*>", re.I)
+_TAG = re.compile(r"</?\s*(system|user_question|conversation|document|assistant|answer)\b[^>]*>", re.I)
 
 
 def clean(text: str, limit: int = 1500) -> str:
@@ -145,12 +145,39 @@ def clean(text: str, limit: int = 1500) -> str:
     return _TAG.sub(" ", text or "")[:limit]
 
 
+_URL = re.compile(r"https?://[^\s)\]>\"']+", re.I)
+_MAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def only_known_links(text: str, sources: list[dict]) -> str:
+    """The chat turns addresses into links, so an answer may only carry addresses that are in Lian's documents."""
+    known = " ".join(s["text"] for s in sources)
+    urls = {u.rstrip(".,;:/").lower() for u in [*_URL.findall(known), *PUBLIC_REPOS.values(), GITHUB]}
+    mails = {m.lower() for m in _MAIL.findall(known)} | {EMAIL.lower()}
+
+    def url(m):
+        u = m.group(0).rstrip(".,;:")
+        return m.group(0) if u.rstrip("/").lower() in urls else "[…]" + m.group(0)[len(u):]
+    text = _URL.sub(url, text)
+    return _MAIL.sub(lambda m: m.group(0) if m.group(0).lower().rstrip(".") in mails else "[…]", text)
+
+
+def verdict(reply: str) -> bool | None:
+    """The fact-checker's word: True, False, or None when it said neither. Anything but a clear yes is not a yes."""
+    words = set(re.findall(r"[A-Z]+", reply.upper()))
+    if "UNSUPPORTED" in words or ("SUPPORTED" in words and "NOT" in words):
+        return False
+    return True if "SUPPORTED" in words else None
+
+
 def step(node: str, detail: str, **extra) -> list:
     return [{"node": node, "detail": detail, **extra}]
 
 
 def _history_text(state: ChatState, n: int = 6) -> str:
-    h = state.get("history") or []
+    # The browser sends the conversation, so a visitor can write anything in it, the assistant's turns included:
+    # turns that try to give instructions are dropped by the same rules as the question.
+    h = [t for t in state.get("history") or [] if regex_prefilter(t.get("text", "")) != "injection"]
     lines = "\n".join(f"{'Visitor' if t.get('role') == 'user' else 'Assistant'}: {clean(t.get('text', ''), 400)}" for t in h[-n:])
     return f"<conversation>\n{lines}\n</conversation>" if lines else ""
 
@@ -222,13 +249,10 @@ def build_graph(kb: KnowledgeBase, llm: ChatLLM, top_k: int = 3, min_score: floa
         return {"messages": out["messages"], **retrieved(list(msg.artifact or []), q, "tools")}
 
     def direct_reply(state: ChatState) -> ChatState:
-        text = str(state["messages"][-1].content or "").strip()
-        # Sanitize: the agent may only decline briefly here; anything long or code-like becomes the fixed refusal.
-        if not text or len(text) > 300 or "```" in text or "http" in text:
-            text, how = MSG["off_topic"][lang_of(state)], "fixed refusal (LLM reply failed sanitization)"
-        else:
-            how = "LLM-phrased refusal, sanitized (short, no code/links)"
-        return {"answer": text, "sources": [], "route": "off_topic", "trace": step("direct_reply", how)}
+        # The model only decides that the message is off-topic. Its own words are never shown: nothing it writes reaches
+        # the visitor without sources and the fact-check.
+        return {"answer": MSG["off_topic"][lang_of(state)], "sources": [], "route": "off_topic",
+                "trace": step("direct_reply", "fixed refusal (the model's own text is not shown)")}
 
     def ui_action(state: ChatState) -> ChatState:
         acts = state.get("actions") or []
@@ -310,13 +334,16 @@ def build_graph(kb: KnowledgeBase, llm: ChatLLM, top_k: int = 3, min_score: floa
         hist = _history_text(state)
         user = (f"{hist}\n\n" if hist else "") + f"<user_question>{clean(state['question'], 300)}</user_question>\n\nSources:\n{ctx}"
         n = state.get("attempts", 0) + 1
-        return {"answer": llm.complete(system, user), "attempts": n,
+        return {"answer": only_known_links(llm.complete(system, user), state["sources"]), "attempts": n,
                 "trace": step("answer", "LLM answer from graded sources with citations" + (" (retry, stricter)" if n > 1 else ""))}
 
     def check(state: ChatState) -> ChatState:
         ctx = "\n".join(f'<document id="{s["id"]}">\n{clean(s["text"], 2000)}\n</document>' for s in state["sources"])
-        v = llm.complete(CHECK_SYSTEM, f"SOURCES:\n{ctx}\n\nANSWER:\n<answer>{state['answer']}</answer>").upper()
-        ok = "UNSUPPORTED" not in v
+        ask = f"SOURCES:\n{ctx}\n\nANSWER:\n<answer>{clean(state['answer'], 4000)}</answer>"
+        v = verdict(llm.complete(CHECK_SYSTEM, ask))
+        if v is None:  # an empty or unclear reply, which free models sometimes give: ask once more, then treat it as a no
+            v = verdict(llm.complete(CHECK_SYSTEM, ask))
+        ok = v is True
         nxt = "" if ok else (" → retry" if state["attempts"] < 2 else " → give up")
         return {"grounded": ok, "trace": step("check", ("grounded in sources" if ok else "not supported") + nxt)}
 

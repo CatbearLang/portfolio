@@ -1,2 +1,2 @@
--r requirements.txt
-pytest
+# Install after requirements.txt (that one is locked with hashes, and pip can't mix both in one command).
+pytest>=8

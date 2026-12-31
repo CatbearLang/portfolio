@@ -8,14 +8,17 @@ from functools import lru_cache
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .config import BASE, Settings
 from .graph import build_graph
 from .kb import KnowledgeBase, make_embedder
-from .limits import MSG as LIMIT_MSG, AnswerCache, DailyCap, Quotas, cache_key, client_ip
+from .limits import MSG as LIMIT_MSG, AnswerCache, DailyCap, Quotas, Window, client_ip, visitor_key
 from .llm import make_llm
+from .security import Harden, RedactingFormatter
 
 MAX_Q = 300          # visible limit for questions
 MAX_TURNS = 6        # history turns kept
@@ -23,7 +26,9 @@ MAX_TURN_CHARS = 500  # each history turn truncated
 
 settings = Settings()
 log = logging.getLogger("portfolio")
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+_handler = logging.StreamHandler()
+_handler.setFormatter(RedactingFormatter("%(asctime)s %(levelname)s %(name)s: %(message)s", lambda: (settings.llm_api_key,)))
+logging.basicConfig(level=logging.INFO, handlers=[_handler], force=True)
 
 
 class _QuietAccessLog(logging.Filter):
@@ -46,11 +51,14 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="Lian Yang portfolio assistant", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["*"])
+# No interactive docs: the contract is in the public repository, and the page is one less thing to serve.
+app = FastAPI(title="Lian Yang portfolio assistant", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["content-type"])
+app.add_middleware(Harden)  # added last, so it runs first
 quotas = Quotas(per_ip_day=int(os.getenv("IP_DAILY", "8")), burst=int(os.getenv("IP_BURST", "3")),
                 global_day=int(os.getenv("GLOBAL_DAILY", "40")))
 visit_cap = DailyCap(int(os.getenv("VISITS_DAILY", "2000")))  # keeps a script from flooding the log
+visit_window = Window(int(os.getenv("VISITS_PER_MINUTE", "20")))
 cache = AnswerCache(BASE / "data" / "suggested.json")
 
 
@@ -132,10 +140,27 @@ def health():
             "memory": True, "max_question": MAX_Q, "suggested": len(cache.suggested)}
 
 
+def visitor(request: Request) -> str:
+    """Key for the per-visitor limits. Kept in memory only; the log says which header it came from, never the address."""
+    ip, via = client_ip(request.headers, request.client.host if request.client else None,
+                        settings.client_ip_headers, settings.trusted_proxy_hops)
+    if via not in STATE.setdefault("ip_sources", set()):
+        STATE["ip_sources"].add(via)
+        log.info("client ip taken from: %s", via)
+    return visitor_key(ip)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(_request: Request, exc: RequestValidationError):
+    # Say which field is wrong, without echoing what was sent.
+    return JSONResponse(status_code=422, content={"detail": [{"loc": [str(x) for x in e["loc"]][:4], "type": e["type"]} for e in exc.errors()[:5]]})
+
+
 @app.post("/api/visit", status_code=204, response_model=None)
-def visit(body: Visit) -> None:
+def visit(body: Visit, request: Request) -> None:
     # No cookie, no IP, no identifier: one line in the server log, to know whether anyone opens the page.
-    if visit_cap.take():
+    # The address is only used here, in memory, so that one visitor can't use up the day's count.
+    if visit_window.take(visitor(request)) and visit_cap.take():
         log.info("visit event=%s page=%s lang=%s ref=%s", body.event, body.page, body.lang, body.ref or "-")
 
 
@@ -145,23 +170,17 @@ def chat(body: ChatIn, request: Request):
     if len(q) > MAX_Q:
         return notice("too_long", lang, "input_limit", n=MAX_Q)
     history = [{"role": t.role, "text": t.text[:MAX_TURN_CHARS]} for t in body.history[-MAX_TURNS:]]
-    key = cache_key(q, lang)
-    hit = None if history else cache.get(key)  # follow-ups depend on context: never cached
+    hit = None if history else cache.get(q, lang)  # follow-ups depend on context: never cached
     if hit:
         return ChatOut(**hit[0], cached=hit[1])
-    ip, via = client_ip(request.headers, request.client.host if request.client else None,
-                        settings.client_ip_headers, settings.trusted_proxy_hops)
-    if via not in STATE.setdefault("ip_sources", set()):  # log which header is used (never the IP itself)
-        STATE["ip_sources"].add(via)
-        log.info("client ip taken from: %s", via)
-    refused = quotas.check(ip)
+    refused = quotas.check(visitor(request))
     if refused:
         return notice(refused, lang, "rate_limit", n=quotas.per_ip_day)
     try:
         res = run_graph(q, lang, history)
     except Exception as e:  # never leak provider errors/keys to the browser; log type + message server-side
-        log.exception("chat failed: %s: %s", type(e).__name__, str(e)[:300].replace(settings.llm_api_key or "\x00", "***"))
+        log.exception("chat failed: %s", type(e).__name__)  # the log formatter removes the key, tracebacks included
         raise HTTPException(status_code=502, detail="assistant_unavailable")
     if not history:
-        cache.put(key, res)
+        cache.put(q, lang, res)
     return ChatOut(**res)

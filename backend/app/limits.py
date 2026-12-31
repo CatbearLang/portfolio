@@ -1,10 +1,12 @@
 """In-memory demo quotas and answer cache (single instance; resets on restart, which is fine for a demo)."""
 from __future__ import annotations
 
+import ipaddress
 import json
 import threading
 import time
-from collections import OrderedDict, defaultdict, deque
+import unicodedata
+from collections import OrderedDict, deque
 from datetime import date
 from pathlib import Path
 
@@ -38,13 +40,48 @@ def client_ip(headers, peer: str | None, trusted_headers: tuple[str, ...] | list
     return peer or "unknown", "peer"
 
 
+def visitor_key(ip: str) -> str:
+    """One key per visitor. An IPv6 connection usually owns a whole /64, so its addresses count as one visitor;
+    otherwise anyone could take a new address for every question."""
+    try:
+        a = ipaddress.ip_address(ip.split("%")[0])
+    except ValueError:
+        return ip[:64]
+    if a.version == 6:
+        if a.ipv4_mapped:
+            return str(a.ipv4_mapped)
+        return str(ipaddress.ip_network((a, 64), strict=False).network_address) + "/64"
+    return str(a)
+
+
+class Window:
+    """At most `limit` events per key in the last `seconds`. Holds at most `max_keys` keys, so it can't grow without end."""
+
+    def __init__(self, limit: int, seconds: float = 60.0, max_keys: int = 2000):
+        self.limit, self.seconds, self.max_keys = limit, seconds, max_keys
+        self._lock, self._seen = threading.Lock(), OrderedDict()
+
+    def take(self, key: str) -> bool:
+        with self._lock:
+            now, q = time.monotonic(), self._seen.pop(key, None) or deque()
+            while q and now - q[0] > self.seconds:
+                q.popleft()
+            ok = len(q) < self.limit
+            if ok:
+                q.append(now)
+            self._seen[key] = q
+            while len(self._seen) > self.max_keys:
+                self._seen.popitem(last=False)
+            return ok
+
+
 class Quotas:
     def __init__(self, per_ip_day: int = 8, burst: int = 3, burst_window: float = 60.0, global_day: int = 40):
         self.per_ip_day, self.burst, self.window, self.global_day = per_ip_day, burst, burst_window, global_day
         self._lock = threading.Lock()
         self._day = date.today()
-        self._ip_day: dict[str, int] = defaultdict(int)
-        self._recent: dict[str, deque] = defaultdict(deque)
+        self._ip_day: dict[str, int] = {}   # only visitors with an accepted question are stored, so both
+        self._recent: dict[str, deque] = {}  # tables hold at most `global_day` entries per day
         self._global = 0
 
     def check(self, ip: str) -> str | None:
@@ -53,17 +90,19 @@ class Quotas:
             if date.today() != self._day:
                 self._day, self._global = date.today(), 0
                 self._ip_day.clear()
-            now, q = time.monotonic(), self._recent[ip]
+                self._recent.clear()
+            now, q = time.monotonic(), self._recent.get(ip) or deque()
             while q and now - q[0] > self.window:
                 q.popleft()
-            if self._ip_day[ip] >= self.per_ip_day:
+            if self._ip_day.get(ip, 0) >= self.per_ip_day:
                 return "ip_quota"
             if len(q) >= self.burst:
                 return "burst"
             if self._global >= self.global_day:
                 return "global"
             q.append(now)
-            self._ip_day[ip] += 1
+            self._recent[ip] = q
+            self._ip_day[ip] = self._ip_day.get(ip, 0) + 1
             self._global += 1
             return None
 
@@ -82,7 +121,14 @@ class DailyCap:
             return self._n <= self.limit
 
 
+def exact_key(question: str, lang: str) -> str:
+    """Key for saved answers to visitors' own questions. It keeps every letter and symbol: with only a-z and 0-9, all the
+    questions in Chinese or Russian shared one key and got the first one's answer, and "C++" and "C#" were the same."""
+    return f"{lang}:{' '.join(unicodedata.normalize('NFKC', question).casefold().split()).strip(' ?!.¿¡')}"
+
+
 def cache_key(question: str, lang: str) -> str:
+    """Key for the prepared answers (the browser computes the same one)."""
     return f"{lang}:{' '.join(''.join(ch for ch in norm(question) if ch.isalnum() or ch.isspace()).split())}"
 
 
@@ -98,16 +144,19 @@ class AnswerCache:
             for item in json.loads(Path(suggested_file).read_text()):
                 self.suggested[cache_key(item["question"], item["lang"])] = item["response"]
 
-    def get(self, key: str) -> tuple[dict, str] | None:
-        if key in self.suggested:
-            return self.suggested[key], "suggested"
+    def get(self, question: str, lang: str) -> tuple[dict, str] | None:
+        prepared = self.suggested.get(cache_key(question, lang))
+        if prepared:
+            return prepared, "suggested"
+        key = exact_key(question, lang)
         with self._lock:
             if key in self._lru:
                 self._lru.move_to_end(key)
                 return self._lru[key], "lru"
         return None
 
-    def put(self, key: str, value: dict) -> None:
+    def put(self, question: str, lang: str, value: dict) -> None:
+        key = exact_key(question, lang)
         with self._lock:
             self._lru[key] = value
             self._lru.move_to_end(key)

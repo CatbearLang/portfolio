@@ -196,6 +196,7 @@ def test_visit_counter_logs_no_visitor_data(caplog):
     c = TestClient(m.app)
     with caplog.at_level(logging.INFO, logger="portfolio"):
         assert c.post("/api/visit", json={"event": "copy_email", "page": "glossub", "lang": "es", "ref": "linkedin.com"}).status_code == 204
-    assert [r.getMessage() for r in caplog.records if r.name == "portfolio"] == ["visit event=copy_email page=glossub lang=es ref=linkedin.com"]
+    lines = [r.getMessage() for r in caplog.records if r.name == "portfolio"]
+    assert lines[-1] == "visit event=copy_email page=glossub lang=es ref=linkedin.com" and not any("testclient" in x for x in lines)
     for bad in ({"event": "other"}, {"event": "view", "ref": "https://x.com/?token=1"}, {"event": "view", "page": "a b"}):
         assert c.post("/api/visit", json=bad).status_code == 422
